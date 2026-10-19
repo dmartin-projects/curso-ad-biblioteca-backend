@@ -54,9 +54,10 @@ def test_bibliotecario_crea_edita_y_borra():
     )
     assert r.status_code == 201, r.json()
     pk = r.json()["id"]
-    assert api.patch(f"/api/v1/libros/{pk}/", {"titulo": "Dune (2026)"}).json()["titulo"] == (
-        "Dune (2026)"
-    )
+    # módulo 39: se modifica la versión que se ha leído
+    etag = api.get(f"/api/v1/libros/{pk}/")["ETag"]
+    r = api.patch(f"/api/v1/libros/{pk}/", {"titulo": "Dune (2026)"}, headers={"If-Match": etag})
+    assert r.json()["titulo"] == "Dune (2026)"
     # Módulo 36: EsBibliotecario sustituye a DjangoModelPermissions (con él, era 403)
     assert api.delete(f"/api/v1/libros/{pk}/").status_code == 204
 

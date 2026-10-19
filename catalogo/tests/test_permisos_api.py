@@ -49,7 +49,10 @@ def test_matriz_libros(rol):
         api.get("/api/v1/libros/").status_code,
         api.get(f"/api/v1/libros/{libro.pk}/").status_code,
         api.post("/api/v1/libros/", nuevo).status_code,
-        api.patch(f"/api/v1/libros/{libro.pk}/", {"titulo": "X"}).status_code,
+        # If-Match: * ("la que haya"): la matriz prueba permisos; las versiones, en otro test
+        api.patch(
+            f"/api/v1/libros/{libro.pk}/", {"titulo": "X"}, headers={"If-Match": "*"}
+        ).status_code,
         api.delete(f"/api/v1/libros/{libro.pk}/").status_code,
     )
     assert obtenidos == LIBROS[rol]

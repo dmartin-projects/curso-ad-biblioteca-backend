@@ -1,6 +1,7 @@
 # catalogo/api/views.py
+from django.core.cache import cache
 from django.db.models import Count, Q
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -8,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from catalogo.models import Ejemplar, Libro
+from core.cache import obtener_version
 
 
 class EstadisticasSerializer(serializers.Serializer):
@@ -26,11 +28,18 @@ def _estadisticas() -> dict:
     )
 
 
+def estadisticas_cacheadas() -> dict:
+    """Módulo 39: caché de bajo nivel con la versión del catálogo (módulo 23). Cualquier cambio en
+    libros, autores, autorías o ejemplares sube la versión y la clave antigua deja de usarse."""
+    clave = f"catalogo:v{obtener_version('catalogo')}:estadisticas"
+    return cache.get_or_set(clave, _estadisticas, timeout=60 * 60)
+
+
 @extend_schema(responses=EstadisticasSerializer)
 @api_view(["GET"])
 @permission_classes([AllowAny])  # pública: lo declara explícitamente
 def estadisticas_catalogo(request, version):
-    return Response(_estadisticas())
+    return Response(estadisticas_cacheadas())
 
 
 class EstadisticasCatalogo(APIView):
@@ -44,9 +53,14 @@ class EstadisticasCatalogo(APIView):
 # ── módulo 34: ViewSets ──
 from pathlib import Path  # noqa: E402
 
+from django.db import transaction  # noqa: E402
 from django.http import FileResponse  # noqa: E402
 from django.shortcuts import redirect  # noqa: E402
+from django.utils.decorators import method_decorator  # noqa: E402
 from django.utils.translation import gettext as _  # noqa: E402
+from django.views.decorators.cache import cache_page  # noqa: E402
+from django.views.decorators.http import condition  # noqa: E402
+from django.views.decorators.vary import vary_on_headers  # noqa: E402
 from rest_framework import viewsets  # noqa: E402
 from rest_framework.decorators import action  # noqa: E402
 from rest_framework.exceptions import NotFound  # noqa: E402
@@ -56,6 +70,14 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated  
 from storages.backends.s3 import S3Storage  # noqa: E402
 
 from catalogo.models import Autor, Genero  # noqa: E402
+from core.api.condiciones import (  # noqa: E402
+    CABECERA_IF_MATCH,
+    VersionCambiada,
+    etag_de,
+    version_esperada,
+)
+from core.api.serializers import ProblemaSerializer  # noqa: E402
+from core.idempotencia import CABECERA_IDEMPOTENCIA, idempotente  # noqa: E402
 from core.permissions import EsBibliotecario, SoloLectura  # noqa: E402
 
 from .filters import LibroFilter  # noqa: E402
@@ -69,10 +91,29 @@ from .serializers import (  # noqa: E402
     PortadaSerializer,
 )
 
+
+def etag_libro(request, pk, **kwargs) -> str | None:
+    """Módulo 39: la ETag del detalle es la versión del libro, con una query de una columna (sin
+    cargarlo ni serializarlo). Sube con todo lo que cambia el detalle: Libro.save() y signals.py."""
+    version = Libro.objects.filter(pk=pk).values_list("version", flat=True).first()
+    return None if version is None else str(version)  # None: no existe → el 404 de siempre
+
+
 # módulo 36: cualquiera autenticado lee; solo el personal escribe
 LECTURA_O_PERSONAL = [IsAuthenticated & (SoloLectura | EsBibliotecario)]
 
 
+EDITAR = extend_schema(
+    parameters=[CABECERA_IF_MATCH],
+    responses={200: LibroSerializer, 412: ProblemaSerializer, 428: ProblemaSerializer},
+)
+
+
+@extend_schema_view(
+    create=extend_schema(parameters=[CABECERA_IDEMPOTENCIA]),
+    update=EDITAR,
+    partial_update=EDITAR,
+)
 class LibroViewSet(viewsets.ModelViewSet):
     permission_classes = LECTURA_O_PERSONAL  # (en el módulo 34: DjangoModelPermissions)
     queryset = Libro.objects.none()  # para el esquema OpenAPI
@@ -89,7 +130,9 @@ class LibroViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = Libro.objects.prefetch_related("autores", "generos")
         if self.action == "list":
-            qs = qs.con_disponibles()  # la anotación solo donde se usa
+            # módulo 39: solo las columnas que pinta LibroListaSerializer (ni sinopsis, ni el vector
+            # de búsqueda, ni los metadatos JSON) y la anotación solo donde se usa
+            return qs.only("id", "titulo", "isbn", "publicado").con_disponibles()
         return qs
 
     def get_serializer_class(self):
@@ -114,6 +157,35 @@ class LibroViewSet(viewsets.ModelViewSet):
         if isinstance(libro.portada.storage, S3Storage):
             return redirect(libro.portada.url)  # URL firmada de 5 minutos (módulo 20)
         return FileResponse(libro.portada.open("rb"), filename=Path(libro.portada.name).name)
+
+    @method_decorator(condition(etag_func=etag_libro))
+    def retrieve(self, request, *args, **kwargs):
+        """Módulo 39: ETag. Si el cliente ya tiene esta versión, 304 sin serializar nada."""
+        return super().retrieve(request, *args, **kwargs)
+
+    @idempotente  # módulo 39 (el docstring es la descripción en OpenAPI)
+    def create(self, request, *args, **kwargs):
+        """Con Idempotency-Key, repetir el alta no crea otro libro: devuelve el de la primera vez."""
+        return super().create(request, *args, **kwargs)
+
+    # módulo 39: PUT y PATCH (partial_update llama a update); con la ETag nueva, el cliente puede
+    # seguir editando sin volver a leer
+    def update(self, request, *args, **kwargs):
+        """Exige If-Match con la ETag leída: si el libro ha cambiado desde entonces, 412. La
+        respuesta trae la ETag nueva."""
+        respuesta = super().update(request, *args, **kwargs)
+        respuesta["ETag"] = etag_de(self.version_guardada)
+        return respuesta
+
+    def perform_update(self, serializer):
+        esperada = version_esperada(self.request)  # sin If-Match, 428
+        with transaction.atomic():
+            # Comparar y guardar sin que otro se cuele entre medias. El bloqueo dura lo que esta
+            # escritura, no lo que el usuario tarda en editar: por eso es bloqueo OPTIMISTA
+            libros = Libro.objects.select_for_update().values_list("version", flat=True)
+            if esperada is not None and libros.get(pk=serializer.instance.pk) != esperada:
+                raise VersionCambiada()
+            self.version_guardada = serializer.save().version
 
     # destroy: si tiene préstamos, ProtectedError → 409 "en_uso" (exception handler, módulo 38)
 
@@ -142,3 +214,9 @@ class GeneroViewSet(viewsets.ModelViewSet):
     queryset = Genero.objects.select_related("padre").order_by("nombre")
     serializer_class = GeneroSerializer
     pagination_class = None  # lista corta y acotada
+
+    # Módulo 39: igual para todos los usuarios y casi nunca cambia. Varía por idioma (módulo 28)
+    @method_decorator(cache_page(60 * 15))
+    @method_decorator(vary_on_headers("Accept-Language"))
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)

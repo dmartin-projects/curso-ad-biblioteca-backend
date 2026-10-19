@@ -669,6 +669,16 @@ paths:
           description: ''
     post:
       operationId: libros_create
+      description: 'Con Idempotency-Key, repetir el alta no crea otro libro: devuelve
+        el de la primera vez.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 'Una clave única por operación (un UUID). Repetida con el mismo
+          cuerpo, devuelve la misma respuesta sin volver a ejecutar nada (Idempotent-Replayed:
+          true).'
       tags:
       - libros
       requestBody:
@@ -693,6 +703,8 @@ paths:
   /api/v1/libros/{id}/:
     get:
       operationId: libros_retrieve
+      description: 'Módulo 39: ETag. Si el cliente ya tiene esta versión, 304 sin
+        serializar nada.'
       parameters:
       - in: path
         name: id
@@ -714,7 +726,17 @@ paths:
           description: ''
     put:
       operationId: libros_update
+      description: |-
+        Exige If-Match con la ETag leída: si el libro ha cambiado desde entonces, 412. La
+        respuesta trae la ETag nueva.
       parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: La ETag de la versión que se ha leído (la del GET). Si ya no
+          es la actual, 412.
+        required: true
       - in: path
         name: id
         schema:
@@ -742,9 +764,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/Libro'
           description: ''
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     patch:
       operationId: libros_partial_update
       parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: La ETag de la versión que se ha leído (la del GET). Si ya no
+          es la actual, 412.
+        required: true
       - in: path
         name: id
         schema:
@@ -770,6 +811,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Libro'
+          description: ''
+        '412':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     delete:
       operationId: libros_destroy
@@ -905,6 +958,14 @@ paths:
       operationId: prestamos_create
       description: 'Sin update ni destroy: un préstamo cambia solo con acciones de
         negocio.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 'Una clave única por operación (un UUID). Repetida con el mismo
+          cuerpo, devuelve la misma respuesta sin volver a ejecutar nada (Idempotent-Replayed:
+          true).'
       tags:
       - prestamos
       requestBody:

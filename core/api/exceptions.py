@@ -86,11 +86,15 @@ def manejador_errores(exc, context):
         return _problema(500, "error_interno", _("Ha ocurrido un error inesperado."))
 
     codigo = respuesta.status_code
-    tipo, titulo = TITULOS.get(codigo, ("error", _("Error.")))
+    # Las de la tabla, con su código; una APIException propia (412, 428…, módulo 39), con el suyo
+    propio = (getattr(exc, "default_code", "error"), getattr(exc, "default_detail", _("Error.")))
+    tipo, titulo = TITULOS.get(codigo) or propio
     cabeceras = {k: v for k, v in respuesta.items()}  # conserva WWW-Authenticate, Retry-After…
     if isinstance(exc, exceptions.ValidationError):
         return _problema(codigo, tipo, titulo, errors=_aplanar(respuesta.data), headers=cabeceras)
     detalle = respuesta.data.get("detail") if isinstance(respuesta.data, dict) else respuesta.data
+    if detalle is not None and str(detalle) == str(titulo):
+        detalle = None  # el título ya lo dice
     return _problema(
         codigo, tipo, titulo, detail=str(detalle) if detalle else None, headers=cabeceras
     )

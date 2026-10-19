@@ -1,11 +1,12 @@
 from django.db import transaction
+from django.db.models import F
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from core.cache import subir_version
 
 from .busqueda import actualizar_busqueda
-from .models import Autor, Libro
+from .models import Autor, Ejemplar, Libro
 
 
 @receiver(post_save, sender=Libro, dispatch_uid="libro_actualizar_busqueda")
@@ -32,6 +33,28 @@ def autor_guardado(sender, instance, created, raw, **kwargs):
         return
     for libro_id in instance.libros.values_list("pk", flat=True):  # su nombre está en el vector
         actualizar_busqueda(libro_id)
+
+
+# ── módulo 39: la versión de un libro (su ETag) sube con todo lo que cambia su detalle ──
+def _subir_version(libro_ids) -> None:
+    Libro.objects.filter(pk__in=list(libro_ids)).update(version=F("version") + 1)
+
+
+@receiver(m2m_changed, sender=Libro.autores.through, dispatch_uid="libro_autores_version")
+@receiver(m2m_changed, sender=Libro.generos.through, dispatch_uid="libro_generos_version")
+def relacion_cambiada(sender, instance, action, reverse, pk_set, **kwargs):
+    if reverse and action == "pre_clear":  # autor.libros.clear(): después ya no se sabe cuáles
+        _subir_version(instance.libros.values_list("pk", flat=True))
+    elif action in {"post_add", "post_remove"}:
+        _subir_version(pk_set if reverse else [instance.pk])
+    elif action == "post_clear" and not reverse:
+        _subir_version([instance.pk])
+
+
+@receiver(post_save, sender=Autor, dispatch_uid="autor_renombrado_version")
+def autor_renombrado(sender, instance, created, raw, **kwargs):
+    if not (created or raw):  # su nombre sale en el detalle de sus libros
+        _subir_version(instance.libros.values_list("pk", flat=True))
 
 
 # ── módulo 20: no dejar archivos huérfanos en el almacenamiento ──
@@ -68,6 +91,7 @@ def borrar_archivos(sender, instance, **kwargs):
 @receiver([post_save, post_delete], sender=Libro, dispatch_uid="libro_invalida_catalogo")
 @receiver([post_save, post_delete], sender=Autor, dispatch_uid="autor_invalida_catalogo")
 @receiver(m2m_changed, sender=Libro.autores.through, dispatch_uid="autoria_invalida_catalogo")
+@receiver([post_save, post_delete], sender=Ejemplar, dispatch_uid="ejemplar_invalida_catalogo")
 def invalidar_catalogo(sender, **kwargs):
     if kwargs.get("action", "post_").startswith("pre_"):  # m2m_changed avisa antes y después
         return

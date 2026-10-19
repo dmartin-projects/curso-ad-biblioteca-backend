@@ -3,6 +3,7 @@ from pathlib import Path
 
 import environ
 from celery.schedules import crontab
+from corsheaders.defaults import default_headers
 from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
@@ -297,6 +298,16 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:4200")  # enlaces d
 
 # ── Seguridad (módulo 29) ──
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:4200"])
+# Cabeceras que Angular puede leer (por defecto el navegador oculta casi todas) — módulos 38 y 39
+CORS_EXPOSE_HEADERS = [
+    "Content-Disposition",
+    "ETag",
+    "Idempotent-Replayed",
+    "Retry-After",
+    "X-Request-ID",
+]
+# Las que manda Angular además de las de serie: sin ellas, el preflight la corta
+CORS_ALLOW_HEADERS = [*default_headers, "idempotency-key", "if-match", "x-request-id", "x-timezone"]
 CSP_POLITICA = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF, CSP.NONCE],
@@ -376,6 +387,10 @@ CELERY_TASK_ROUTES = {
     "tickets.tasks.*": {"queue": "ocr"},
 }
 CELERY_BEAT_SCHEDULE = {
+    "purgar-claves-idempotencia": {  # módulo 39
+        "task": "core.tasks.purgar_claves_idempotencia",
+        "schedule": crontab(hour=3, minute=0),
+    },
     "calcular-multas": {
         "task": "prestamos.tasks.calcular_multas",
         "schedule": crontab(hour=1, minute=30),  # cada noche
