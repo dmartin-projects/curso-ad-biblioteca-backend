@@ -6,10 +6,15 @@ import pytest
 from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import make_password
 from django.core import mail
+from django.http import HttpRequest
+from django.test import RequestFactory
 
 from usuarios.models import PerfilSocio, Usuario
 
 pytestmark = pytest.mark.django_db
+
+# django-axes (módulo 29) lleva la cuenta por petición: authenticate() y login() necesitan una
+PETICION = RequestFactory().post("/cuentas/login/")
 
 
 def test_usuario_por_email_y_superusuario():
@@ -42,7 +47,9 @@ def test_entrar_actualiza_el_hash_a_argon2(client, settings):
     u.password = make_password("clave-segura-123", hasher="pbkdf2_sha256")  # un usuario "antiguo"
     u.save()
     assert u.password.startswith("pbkdf2_sha256$")
-    assert client.login(username="ana@example.com", password="clave-segura-123")
+    assert client.login(
+        request=HttpRequest(), username="ana@example.com", password="clave-segura-123"
+    )
     u.refresh_from_db()
     assert u.password.startswith("argon2$")  # actualizado al entrar
 
@@ -50,13 +57,15 @@ def test_entrar_actualiza_el_hash_a_argon2(client, settings):
 def test_backend_email_o_numero_de_socio():
     u = Usuario.objects.create_user("ana@example.com", password="clave-segura-123")
     PerfilSocio.objects.update_or_create(usuario=u, defaults={"numero": "S-000001"})
-    assert authenticate(username="ANA@example.com", password="clave-segura-123") == u  # iexact
-    assert authenticate(username="S-000001", password="clave-segura-123") == u
-    assert authenticate(username="S-000001", password="mala") is None
-    assert authenticate(username="nadie@example.com", password="x") is None
+    assert (
+        authenticate(PETICION, username="ANA@example.com", password="clave-segura-123") == u
+    )  # iexact
+    assert authenticate(PETICION, username="S-000001", password="clave-segura-123") == u
+    assert authenticate(PETICION, username="S-000001", password="mala") is None
+    assert authenticate(PETICION, username="nadie@example.com", password="x") is None
     u.is_active = False
     u.save()
-    assert authenticate(username="ana@example.com", password="clave-segura-123") is None
+    assert authenticate(PETICION, username="ana@example.com", password="clave-segura-123") is None
 
 
 def test_flujo_de_reseteo_de_contrasena(client):
@@ -74,5 +83,7 @@ def test_flujo_de_reseteo_de_contrasena(client):
         r["Location"], {"new_password1": "nueva-clave-456", "new_password2": "nueva-clave-456"}
     )
     assert r.status_code == 302 and r["Location"] == "/cuentas/reset/done/"
-    assert client.login(username="ana@example.com", password="nueva-clave-456")
+    assert client.login(
+        request=HttpRequest(), username="ana@example.com", password="nueva-clave-456"
+    )
     assert client.get(enlace).status_code == 200  # el enlace ya no vale: "enlace no válido"

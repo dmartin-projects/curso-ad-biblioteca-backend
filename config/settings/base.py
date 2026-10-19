@@ -1,7 +1,9 @@
+from datetime import timedelta
 from pathlib import Path
 
 import environ
 from celery.schedules import crontab
+from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # .../backend
@@ -24,7 +26,7 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.postgres",
 ]
-THIRD_PARTY_APPS = ["channels", "django_tasks_db"]
+THIRD_PARTY_APPS = ["channels", "django_tasks_db", "corsheaders", "axes"]
 LOCAL_APPS = [
     "core",
     "usuarios",
@@ -55,6 +57,7 @@ CHANNEL_LAYERS = {
 MIDDLEWARE = [
     "core.middleware.RequestIdMiddleware",  # lo primero: el id existe para todo lo demás
     "core.middleware.TiempoRespuestaMiddleware",  # y mide la petición completa
+    "corsheaders.middleware.CorsMiddleware",  # lo más arriba posible (responde a los OPTIONS)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # justo después de Security
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -65,8 +68,10 @@ MIDDLEWARE = [
     "core.middleware.zona_horaria_middleware",  # después de Auth (usa request.user)
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",  # módulo 29
     "core.middleware.MantenimientoMiddleware",
     "core.middleware.PeticionesLentasMiddleware",  # después de Auth (usa request.user)
+    "axes.middleware.AxesMiddleware",  # módulo 29: el último
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -80,6 +85,7 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
+                "django.template.context_processors.csp",  # {{ csp_nonce }} en plantillas
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
@@ -153,10 +159,23 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",  # los que ya existían se leen y se actualizan al entrar
 ]
 AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",  # módulo 29: el primero, para cortar antes
     "usuarios.backends.EmailONumeroSocioBackend",
     "django.contrib.auth.backends.ModelBackend",
     "prestamos.backends.PrestamoPermisosBackend",  # permisos por objeto (módulo 14)
 ]
+
+# ── Bloqueo por intentos fallidos de login (módulo 29, django-axes) ──
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)  # se desbloquea solo; antes, con axes_reset_username
+# Por usuario E IP: con solo el usuario, cualquiera bloquearía desde fuera la cuenta de otro
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True  # entrar bien pone el contador a cero
+AXES_USERNAME_CALLABLE = "core.seguridad.usuario_del_intento"
+AXES_CLIENT_IP_CALLABLE = "core.seguridad.ip_del_cliente"
+AXES_LOCKOUT_CALLABLE = "core.seguridad.respuesta_de_bloqueo"
+IP_NUM_PROXIES = env.int("IP_NUM_PROXIES", default=0)  # 1 detrás de Caddy o nginx (prod.py)
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
@@ -178,6 +197,21 @@ MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBacken
 DEFAULT_FROM_EMAIL = '"Biblioteca" <no-responder@biblioteca.example>'
 SERVER_EMAIL = "errores@biblioteca.example"
 
+
+# ── Seguridad (módulo 29) ──
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:4200"])
+CSP_POLITICA = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.NONCE],
+    "img-src": [CSP.SELF, "data:", "https://covers.openlibrary.org"],
+    "connect-src": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+}
+# En desarrollo, solo informa: el navegador avisa en la consola y envía un informe a /csp-report/
+SECURE_CSP_REPORT_ONLY = {**CSP_POLITICA, "report-uri": "/csp-report/"}
 
 # ── APIs externas (módulo 27) ──
 OPENLIBRARY_URL = env("OPENLIBRARY_URL", default="https://openlibrary.org")
