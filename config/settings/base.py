@@ -80,6 +80,7 @@ MIDDLEWARE = [
     "django.middleware.csp.ContentSecurityPolicyMiddleware",  # módulo 29
     "core.middleware.MantenimientoMiddleware",
     "core.middleware.PeticionesLentasMiddleware",  # después de Auth (usa request.user)
+    "core.middleware.VersionesDeprecadasMiddleware",  # módulo 38: avisa (y retira) versiones
     "axes.middleware.AxesMiddleware",  # módulo 29: el último
 ]
 
@@ -236,7 +237,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
     "DEFAULT_VERSION": "v1",
-    "ALLOWED_VERSIONS": ["v1"],
+    "ALLOWED_VERSIONS": ["v1", "v2"],  # módulo 38: v2 de libros
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "COERCE_DECIMAL_TO_STRING": True,
     # módulo 37: filtros y paginación por defecto
@@ -247,11 +248,29 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "core.pagination.PaginacionEstandar",
     "PAGE_SIZE": 20,
+    "EXCEPTION_HANDLER": "core.api.exceptions.manejador_errores",  # módulo 38: un formato único
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
-# drf-spectacular revisa el esquema en `manage.py check`: las APIView sin serializer dan W002 y
-# `check --deploy --fail-level WARNING` (módulo 29) fallaría. Se documentan en el módulo 38.
-SILENCED_SYSTEM_CHECKS = ["drf_spectacular.W002"]  # ← quítalo en el módulo 38
+# ── Versiones de la API que se van a retirar (módulo 38) ──
+# Cuando los clientes de una versión tienen sucesora, se anuncia aquí. Por ejemplo:
+#   "v1": {"deprecada": datetime(2027, 1, 1, tzinfo=UTC),
+#          "retirada": datetime(2027, 7, 1, tzinfo=UTC), "sucesora": "v2",
+#          "documentacion": "https://biblioteca.example.com/api/migrar-a-v2"}
+# Desde "deprecada", sus respuestas llevan Deprecation, Sunset y Link; desde "retirada", 410 Gone.
+API_VERSIONES_DEPRECADAS: dict = {}
+
+# ── OpenAPI (módulo 38) ──
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API de la Biblioteca",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,  # esquemas distintos para petición y respuesta
+    "SCHEMA_PATH_PREFIX": r"/api/v[0-9]",
+    "ENUM_NAME_OVERRIDES": {
+        "EstadoPrestamoEnum": "prestamos.models.Prestamo.Estado",
+        "EstadoEjemplarEnum": "catalogo.models.Ejemplar.Estado",
+    },
+}
 
 # ── JWT (módulo 35) ──
 SIMPLE_JWT = {

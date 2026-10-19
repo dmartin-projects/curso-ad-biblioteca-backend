@@ -17,7 +17,7 @@ def test_el_login_de_la_api_tambien_se_bloquea(socio, mocker):
     assert api.post(LOGIN, {"email": socio.email, "password": "mal"}).status_code == 429
     r = api.post(LOGIN, {"email": socio.email, "password": "clave-segura-123"})
     assert r.status_code == 429 and r["Retry-After"] == "900"
-    assert "Demasiados intentos" in r.json()["detail"]
+    assert r.json()["type"] == "cuenta_bloqueada" and "Demasiados intentos" in r.json()["title"]
 
 
 def test_entrar_bien_por_la_api_pone_el_contador_a_cero(socio, mocker):

@@ -7,9 +7,11 @@ import uuid
 import zoneinfo
 
 from asgiref.sync import iscoroutinefunction, markcoroutinefunction
+from django.conf import settings
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.utils import timezone
+from django.utils.http import http_date
 from django.utils.translation import gettext as _
 
 request_id_var = contextvars.ContextVar("request_id", default="-")
@@ -109,3 +111,62 @@ def zona_horaria_middleware(get_response):
         return get_response(request)
 
     return middleware
+
+
+class VersionesDeprecadasMiddleware:
+    """Módulo 38: avisa a quien usa una versión de la API que se va a retirar y, pasada la fecha,
+    la retira. Las fechas, en settings.API_VERSIONES_DEPRECADAS.
+
+    - Deprecation (RFC 9745): desde cuándo está deprecada, como fecha estructurada (@segundos).
+    - Sunset (RFC 8594): cuándo dejará de funcionar.
+    - Link: la sucesora (rel="successor-version") y la guía de migración (rel="deprecation").
+    - Un aviso en los logs por petición: quién sigue usándola (con su User-Agent), para saber
+      cuándo se puede retirar sin romper a nadie.
+    """
+
+    VERSION = re.compile(r"^/api/(v\d+)/")
+    logger = logging.getLogger("api.versiones")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        coincide = self.VERSION.match(request.path)
+        plan = coincide and settings.API_VERSIONES_DEPRECADAS.get(coincide.group(1))
+        if not plan or timezone.now() < plan["deprecada"]:
+            return self.get_response(request)
+        version = coincide.group(1)
+        enlaces = f'</api/{plan["sucesora"]}/>; rel="successor-version"'
+        if plan.get("documentacion"):
+            enlaces += f', <{plan["documentacion"]}>; rel="deprecation"'
+        if timezone.now() >= plan["retirada"]:
+            respuesta = JsonResponse(
+                {
+                    "type": "version_retirada",
+                    "title": _("Esta versión de la API ya no existe. Usa %(sucesora)s.")
+                    % {"sucesora": plan["sucesora"]},
+                    "status": 410,
+                    "detail": None,
+                    "errors": None,
+                    "request_id": request_id_var.get(),
+                },
+                status=410,
+            )
+            respuesta["Link"] = enlaces
+            return respuesta
+        respuesta = self.get_response(request)  # request.user: ya el del JWT (DRF lo asigna)
+        respuesta["Deprecation"] = f"@{int(plan['deprecada'].timestamp())}"
+        respuesta["Sunset"] = http_date(plan["retirada"].timestamp())
+        respuesta["Link"] = enlaces
+        self.logger.warning(
+            "Petición a la API %s, deprecada: %s %s",
+            version,
+            request.method,
+            request.path,
+            extra={
+                "version_api": version,
+                "usuario_id": getattr(request.user, "pk", None),
+                "user_agent": request.headers.get("User-Agent", "")[:200],
+            },
+        )
+        return respuesta
