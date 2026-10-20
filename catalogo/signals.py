@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from django.db import transaction
 from django.db.models import F
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
@@ -87,12 +90,31 @@ def borrar_archivos(sender, instance, **kwargs):
             transaction.on_commit(lambda s=archivo.storage, n=archivo.name: s.delete(n))
 
 
+_en_bloque = ContextVar("catalogo_en_bloque", default=False)
+
+
+@contextmanager
+def una_invalidacion():
+    """Para las operaciones en bloque (vaciar el catálogo): dentro del with, las señales de cada fila no suben
+    la versión; al salir sin error, se sube UNA vez, al confirmar. Borrar 5.000 libros (con sus ejemplares) no
+    son 10.000 subidas de versión en la caché. Con una ContextVar, no una global: cada petición (o tarea) tiene
+    la suya, también con hilos y async."""
+    marca = _en_bloque.set(True)
+    try:
+        yield
+    finally:
+        _en_bloque.reset(marca)  # pase lo que pase dentro, las señales vuelven a invalidar
+    transaction.on_commit(lambda: subir_version("catalogo"))  # solo si no ha saltado una excepción
+
+
 # ── módulo 23: cualquier cambio del catálogo invalida TODOS los listados cacheados ──
 @receiver([post_save, post_delete], sender=Libro, dispatch_uid="libro_invalida_catalogo")
 @receiver([post_save, post_delete], sender=Autor, dispatch_uid="autor_invalida_catalogo")
 @receiver(m2m_changed, sender=Libro.autores.through, dispatch_uid="autoria_invalida_catalogo")
 @receiver([post_save, post_delete], sender=Ejemplar, dispatch_uid="ejemplar_invalida_catalogo")
 def invalidar_catalogo(sender, **kwargs):
-    if kwargs.get("action", "post_").startswith("pre_"):  # m2m_changed avisa antes y después
+    if (
+        kwargs.get("action", "post_").startswith("pre_") or _en_bloque.get()
+    ):  # m2m_changed avisa antes y después
         return
     transaction.on_commit(lambda: subir_version("catalogo"))

@@ -1,5 +1,6 @@
 # catalogo/api/views.py
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Count, Q
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
@@ -9,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from catalogo.models import Ejemplar, Libro
+from catalogo.signals import una_invalidacion
 from core.cache import obtener_version
 
 
@@ -53,7 +55,6 @@ class EstadisticasCatalogo(APIView):
 # ── módulo 34: ViewSets ──
 from pathlib import Path  # noqa: E402
 
-from django.db import transaction  # noqa: E402
 from django.http import FileResponse  # noqa: E402
 from django.shortcuts import redirect  # noqa: E402
 from django.utils.decorators import method_decorator  # noqa: E402
@@ -78,7 +79,7 @@ from core.api.condiciones import (  # noqa: E402
 )
 from core.api.serializers import ProblemaSerializer  # noqa: E402
 from core.idempotencia import CABECERA_IDEMPOTENCIA, idempotente  # noqa: E402
-from core.permissions import EsBibliotecario, SoloLectura  # noqa: E402
+from core.permissions import EsBibliotecario, PuedeBorrarLibros, SoloLectura  # noqa: E402
 
 from .filters import LibroFilter  # noqa: E402
 from .serializers import (  # noqa: E402
@@ -89,6 +90,7 @@ from .serializers import (  # noqa: E402
     LibroSerializer,
     LibroV2Serializer,
     PortadaSerializer,
+    VaciadoSerializer,
 )
 
 
@@ -188,6 +190,19 @@ class LibroViewSet(viewsets.ModelViewSet):
             self.version_guardada = serializer.save().version
 
     # destroy: si tiene préstamos, ProtectedError → 409 "en_uso" (exception handler, módulo 38)
+
+    @extend_schema(request=None, responses=VaciadoSerializer)
+    @action(detail=False, methods=["post"], permission_classes=[IsAuthenticated, PuedeBorrarLibros])
+    def vaciar(self, request, **kwargs):
+        """Borra los libros que nunca se han prestado. Los que tienen préstamos se conservan: el
+        historial de los socios (y sus multas) los necesita, y Prestamo los protege (PROTECT)."""
+        with transaction.atomic(), una_invalidacion():  # una sola invalidación de la caché
+            sin_prestamos = Libro.objects.exclude(ejemplares__prestamos__isnull=False)
+            _total, por_modelo = sin_prestamos.delete()  # las signals borran también las portadas
+            conservados = Libro.objects.count()
+        return Response(
+            {"borrados": por_modelo.get("catalogo.Libro", 0), "conservados": conservados}
+        )
 
 
 class AutorViewSet(viewsets.ModelViewSet):

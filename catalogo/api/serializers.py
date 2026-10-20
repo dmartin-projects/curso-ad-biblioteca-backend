@@ -145,6 +145,15 @@ class PortadaSerializer(serializers.ModelSerializer):
         return {"portada": request.build_absolute_uri(url) if (url and request) else url}
 
 
+class VaciadoSerializer(serializers.Serializer):
+    """Resultado de vaciar el catálogo."""
+
+    borrados = serializers.IntegerField(help_text="Libros borrados (nunca se habían prestado).")
+    conservados = serializers.IntegerField(
+        help_text="Libros que se quedan por su historial de préstamos."
+    )
+
+
 # ── módulo 38: v2 del contrato de libros ──
 def _en_v2(campos: list[str]) -> list[str]:
     return ["fecha_publicacion" if c == "publicado" else c for c in campos]

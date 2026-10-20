@@ -894,6 +894,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Portada'
           description: ''
+  /api/v1/libros/vaciar/:
+    post:
+      operationId: libros_vaciar_create
+      description: |-
+        Borra los libros que nunca se han prestado. Los que tienen préstamos se conservan: el
+        historial de los socios (y sus multas) los necesita, y Prestamo los protege (PROTECT).
+      tags:
+      - libros
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vaciado'
+          description: ''
   /api/v1/notificaciones/ws-ticket/:
     post:
       operationId: notificaciones_ws_ticket_create
@@ -1747,6 +1765,19 @@ components:
       - fecha_alta
       - id
       - permisos
+    Vaciado:
+      type: object
+      description: Resultado de vaciar el catálogo.
+      properties:
+        borrados:
+          type: integer
+          description: Libros borrados (nunca se habían prestado).
+        conservados:
+          type: integer
+          description: Libros que se quedan por su historial de préstamos.
+      required:
+      - borrados
+      - conservados
   securitySchemes:
     cookieAuth:
       type: apiKey

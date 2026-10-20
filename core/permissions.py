@@ -26,6 +26,15 @@ class EsBibliotecario(BasePermission):
         return es_personal(request.user)
 
 
+class PuedeBorrarLibros(BasePermission):
+    """El permiso de modelo catalogo.delete_libro (el mismo que comprueba el frontend en /me)."""
+
+    message = _("No tienes permiso para borrar libros.")
+
+    def has_permission(self, request, view):
+        return request.user.has_perm("catalogo.delete_libro")
+
+
 class SoloLectura(BasePermission):
     def has_permission(self, request, view):
         return request.method in SAFE_METHODS
