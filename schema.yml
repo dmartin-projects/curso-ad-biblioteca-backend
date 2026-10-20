@@ -388,6 +388,27 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/errores-cliente/:
+    post:
+      operationId: errores_cliente_create
+      tags:
+      - errores-cliente
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorDelClienteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ErrorDelClienteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/estadisticas/:
     get:
       operationId: estadisticas_retrieve
@@ -1248,6 +1269,21 @@ components:
           minLength: 1
       required:
       - email
+    ErrorDelClienteRequest:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          minLength: 1
+          maxLength: 500
+        pila:
+          type: string
+          maxLength: 5000
+        url:
+          type: string
+          maxLength: 500
+      required:
+      - mensaje
     Estadisticas:
       type: object
       description: Solo documenta la respuesta (drf-spectacular no puede deducirla

@@ -227,6 +227,7 @@ REST_FRAMEWORK = {
         "login": "5/min",
         "registro": "5/hour",
         "recuperar": "3/hour",
+        "errores_cliente": "30/min",  # módulo 51: los informes de Angular
     },
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",  # ✅ cerrado por defecto
