@@ -87,6 +87,7 @@ MIDDLEWARE = [
     "core.middleware.MantenimientoMiddleware",
     "core.middleware.PeticionesLentasMiddleware",  # después de Auth (usa request.user)
     "core.middleware.VersionesDeprecadasMiddleware",  # módulo 38: avisa (y retira) versiones
+    "core.middleware.CabecerasDeLaAPIMiddleware",  # módulos 36 y 39: RateLimit y Cache-Control
     "axes.middleware.AxesMiddleware",  # módulo 29: el último
 ]
 
@@ -245,9 +246,10 @@ REST_FRAMEWORK = {
     ],
     # Límites para los endpoints sensibles (módulo 35; se explica en el 36)
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",  # por IP (módulo 36)
-        "rest_framework.throttling.UserRateThrottle",  # por usuario
-        "rest_framework.throttling.ScopedRateThrottle",  # por ámbito (throttle_scope)
+        # Los de DRF, más las cabeceras RateLimit (core/throttling.py, módulo 36)
+        "core.throttling.AnonConCabeceras",  # por IP
+        "core.throttling.UserConCabeceras",  # por usuario
+        "core.throttling.ScopedConCabeceras",  # por ámbito (throttle_scope)
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "30/min",
@@ -332,6 +334,8 @@ CORS_EXPOSE_HEADERS = [
     "Content-Disposition",
     "ETag",
     "Idempotent-Replayed",
+    "RateLimit",  # módulo 36: Angular puede avisar antes del 429
+    "RateLimit-Policy",
     "Retry-After",
     "X-Request-ID",
 ]

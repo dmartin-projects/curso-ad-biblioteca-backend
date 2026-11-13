@@ -11,6 +11,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.utils import timezone
+from django.utils.cache import patch_cache_control
 from django.utils.http import http_date
 from django.utils.translation import gettext as _
 
@@ -170,3 +171,32 @@ class VersionesDeprecadasMiddleware:
             },
         )
         return respuesta
+
+
+class CabecerasDeLaAPIMiddleware:
+    """Módulos 36 y 39: dos cabeceras que toda respuesta de la API debería llevar.
+
+    - RateLimit-Policy y RateLimit: la cuota y lo que queda, de cada throttle que ha contado esta
+      petición (core/throttling.py). También en el 429, junto a Retry-After, que manda.
+    - Cache-Control: sin él, el navegador (y un proxy, con la cookie de sesión) puede guardar la
+      respuesta con sus propias heurísticas. Si la view ya dijo algo (cache_page, SSE), se respeta;
+      con ETag, "private, no-cache": guárdala, pero pregunta (If-None-Match → 304); sin ETag,
+      "no-store": datos de un usuario que no deben quedarse en el disco de nadie.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if limites := getattr(request, "limites_de_uso", None):
+            response["RateLimit-Policy"] = ", ".join(
+                f'"{n}";q={q};w={w}' for n, q, w, _r, _t in limites
+            )
+            response["RateLimit"] = ", ".join(f'"{n}";r={r};t={t}' for n, _q, _w, r, t in limites)
+        if request.path.startswith("/api/") and not response.has_header("Cache-Control"):
+            if response.has_header("ETag"):
+                patch_cache_control(response, private=True, no_cache=True)
+            else:
+                patch_cache_control(response, no_store=True)
+        return response
