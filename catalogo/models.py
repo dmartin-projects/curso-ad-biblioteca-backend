@@ -11,6 +11,7 @@ from django.db import models
 from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from core.models import ModeloConFechas
 from core.validators import TamanoMaximoValidator, validar_pdf_real
@@ -34,7 +35,7 @@ class Autor(ModeloConFechas):
 
     class Meta:
         ordering = ["nombre"]
-        verbose_name_plural = "autores"
+        verbose_name_plural = _("autores")
         indexes = [GinIndex(OpClass("nombre", name="gin_trgm_ops"), name="autor_nombre_trgm")]
 
     def __str__(self):
@@ -197,7 +198,7 @@ class Ejemplar(ModeloConFechas):
     estado = models.CharField(max_length=12, choices=Estado, default=Estado.DISPONIBLE)
 
     class Meta:
-        verbose_name_plural = "ejemplares"
+        verbose_name_plural = _("ejemplares")
         indexes = [  # módulo 39: la subconsulta de ejemplares_disponibles
             models.Index(fields=["libro", "estado"], name="ejemplar_libro_estado"),
         ]
@@ -222,7 +223,7 @@ class Importacion(models.Model):
     terminada = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        verbose_name_plural = "importaciones"
+        verbose_name_plural = _("importaciones")
 
     def __str__(self):
         return f"Importación {self.pk} ({self.estado})"

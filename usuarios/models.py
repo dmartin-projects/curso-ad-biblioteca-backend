@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .managers import UsuarioManager
 
@@ -25,7 +26,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["nombre"]  # los pide createsuperuser (además de email y password)
 
     class Meta:
-        verbose_name = "usuario"
+        verbose_name = _("usuario")
+        verbose_name_plural = _("usuarios")
 
     def __str__(self):
         return self.email
@@ -46,8 +48,8 @@ class PerfilSocio(models.Model):
     max_prestamos = models.PositiveSmallIntegerField(default=3)
 
     class Meta:
-        verbose_name = "perfil de socio"
-        verbose_name_plural = "perfiles de socio"
+        verbose_name = _("perfil de socio")
+        verbose_name_plural = _("perfiles de socio")
 
     def __str__(self):
         return self.numero

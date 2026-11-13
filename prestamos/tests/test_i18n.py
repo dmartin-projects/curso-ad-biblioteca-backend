@@ -5,16 +5,17 @@ from zoneinfo import ZoneInfo
 
 import pytest
 import time_machine
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, Permission
 from django.http import HttpResponse
 from django.test import RequestFactory
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.translation import gettext
 
 from catalogo.models import Ejemplar, Libro
 from core.middleware import zona_horaria_middleware
 from prestamos.emails import enviar_recordatorio
-from prestamos.models import Prestamo
+from prestamos.models import Prestamo, PrestamoActivo
 from prestamos.services import EjemplarNoDisponible, prestar
 from usuarios.models import Usuario
 
@@ -134,3 +135,13 @@ def test_middleware_zona_horaria(cabecera, esperada):
     peticion = RequestFactory().get("/", headers={"x-timezone": cabecera} if cabecera else {})
     peticion.user = AnonymousUser()
     assert vista(peticion).content.decode() == esperada  # inválida → TIME_ZONE por defecto
+
+
+def test_nombres_de_models_y_permisos_traducibles():
+    """Módulo 28: verbose_name y Meta.permissions con gettext_lazy."""
+    permiso = Permission.objects.get(codename="renovar_prestamo")
+    assert permiso.name == "Puede renovar préstamos"  # en la BD, en el idioma de LANGUAGE_CODE
+    with translation.override("en"):
+        assert gettext(permiso.name) == "Can renew loans"  # traducido al mostrarlo
+        assert str(PrestamoActivo._meta.verbose_name_plural) == "active loans"
+        assert str(Usuario._meta.verbose_name) == "user"

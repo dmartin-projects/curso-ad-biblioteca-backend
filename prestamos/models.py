@@ -60,10 +60,12 @@ class Prestamo(ModeloConFechas):
         verbose_name = _("préstamo")
         verbose_name_plural = _("préstamos")
         ordering = ["-fecha_inicio"]
+        # El nombre se guarda en la BD al migrar, en el idioma de LANGUAGE_CODE: _() lo lleva al
+        # catálogo de traducciones, y al mostrarlo se traduce con gettext(permiso.name) (módulo 28)
         permissions = [
-            ("renovar_prestamo", "Puede renovar préstamos"),
-            ("condonar_multa", "Puede condonar multas"),
-            ("ver_estadisticas", "Puede ver estadísticas de préstamos"),
+            ("renovar_prestamo", _("Puede renovar préstamos")),
+            ("condonar_multa", _("Puede condonar multas")),
+            ("ver_estadisticas", _("Puede ver estadísticas de préstamos")),
         ]
         indexes = [
             models.Index(fields=["socio", "estado"], name="prestamo_socio_estado"),
@@ -122,8 +124,8 @@ class PrestamoActivo(Prestamo):
 
     class Meta:
         proxy = True
-        verbose_name = "préstamo activo"
-        verbose_name_plural = "préstamos activos"
+        verbose_name = _("préstamo activo")
+        verbose_name_plural = _("préstamos activos")
         ordering = ["fecha_limite"]
 
 

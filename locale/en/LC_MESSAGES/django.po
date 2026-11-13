@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-20 00:18+0200\n"
+"POT-Creation-Date: 2026-11-13 07:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,9 +29,21 @@ msgstr "Add at least one author."
 msgid "Hay autores repetidos."
 msgstr "There are duplicate authors."
 
-#: catalogo/api/views.py:109
+#: catalogo/api/views.py:158
 msgid "Este libro no tiene portada."
 msgstr "This book has no cover."
+
+#: catalogo/models.py:38
+msgid "autores"
+msgstr "authors"
+
+#: catalogo/models.py:201
+msgid "ejemplares"
+msgstr "copies"
+
+#: catalogo/models.py:226
+msgid "importaciones"
+msgstr "imports"
 
 #: catalogo/validators.py:10
 msgid "El ISBN debe tener 13 dígitos."
@@ -41,51 +53,60 @@ msgstr "The ISBN must have 13 digits."
 msgid "El dígito de control del ISBN no es válido."
 msgstr "The ISBN check digit is not valid."
 
-#: config/settings/base.py:121
+#: config/settings/base.py:133
 msgid "Español"
 msgstr "Spanish"
 
-#: config/settings/base.py:121
+#: config/settings/base.py:133
 msgid "Inglés"
 msgstr "English"
 
-#: core/api/exceptions.py:18
+#: core/api/condiciones.py:24
+msgid ""
+"Para modificarlo, envía If-Match con la ETag de la versión que has leído."
+msgstr "To change it, send If-Match with the ETag of the version you read."
+
+#: core/api/condiciones.py:30
+msgid "Otra persona lo ha modificado mientras lo editabas. Vuelve a cargarlo."
+msgstr "Someone else changed it while you were editing. Reload it."
+
+#: core/api/exceptions.py:19
 msgid "Los datos enviados no son válidos."
 msgstr "The submitted data is not valid."
 
-#: core/api/exceptions.py:19
+#: core/api/exceptions.py:20
 msgid "Debes iniciar sesión."
 msgstr "You must log in."
 
-#: core/api/exceptions.py:20
+#: core/api/exceptions.py:21
 msgid "No tienes permiso para realizar esta acción."
 msgstr "You do not have permission to perform this action."
 
-#: core/api/exceptions.py:21 core/views.py:132
+#: core/api/exceptions.py:22 core/views.py:135
 msgid "El recurso no existe."
 msgstr "The resource does not exist."
 
-#: core/api/exceptions.py:22
+#: core/api/exceptions.py:23
 msgid "Método no permitido."
 msgstr "Method not allowed."
 
-#: core/api/exceptions.py:23
+#: core/api/exceptions.py:24
 msgid "Tipo de contenido no soportado."
 msgstr "Unsupported content type."
 
-#: core/api/exceptions.py:24
+#: core/api/exceptions.py:25
 msgid "Demasiadas peticiones. Inténtalo más tarde."
 msgstr "Too many requests. Try again later."
 
-#: core/api/exceptions.py:67
+#: core/api/exceptions.py:73
 msgid "No se puede borrar: hay registros que dependen de él."
 msgstr "It cannot be deleted: other records depend on it."
 
-#: core/api/exceptions.py:80 core/views.py:138
+#: core/api/exceptions.py:86 core/views.py:141
 msgid "Ha ocurrido un error inesperado."
 msgstr "An unexpected error has occurred."
 
-#: core/api/exceptions.py:83
+#: core/api/exceptions.py:90
 msgid "Error."
 msgstr "Error."
 
@@ -93,13 +114,49 @@ msgstr "Error."
 msgid "La operación no es posible en el estado actual."
 msgstr "The operation is not possible in the current state."
 
-#: core/middleware.py:73
+#: core/idempotencia.py:45
+msgid ""
+"Esta Idempotency-Key ya se usó con otra petición: genera una nueva para cada "
+"operación."
+msgstr "This Idempotency-Key was already used with a different request: generate a new one for each operation."
+
+#: core/idempotencia.py:53
+msgid ""
+"La petición con esta Idempotency-Key aún se está procesando. Reinténtala en "
+"unos segundos."
+msgstr "The request with this Idempotency-Key is still being processed. Retry in a few seconds."
+
+#: core/idempotencia.py:66
+msgid "Debe tener entre 1 y 255 caracteres imprimibles."
+msgstr "It must be between 1 and 255 printable characters."
+
+#: core/login_requerido.py:23
+msgid "Inicia sesión para continuar."
+msgstr "Log in to continue."
+
+#: core/middleware.py:75
 msgid "En mantenimiento"
 msgstr "Under maintenance"
+
+#: core/middleware.py:146
+#, python-format
+msgid "Esta versión de la API ya no existe. Usa %(sucesora)s."
+msgstr "This API version no longer exists. Use %(sucesora)s."
 
 #: core/permissions.py:23
 msgid "Solo el personal de la biblioteca puede hacer esto."
 msgstr "Only library staff can do this."
+
+#: core/permissions.py:32
+msgid "No tienes permiso para borrar libros."
+msgstr "You do not have permission to delete books."
+
+#: core/seguridad.py:35
+#, python-format
+msgid ""
+"Demasiados intentos fallidos. Vuelve a intentarlo dentro de %(minutos)d "
+"minutos."
+msgstr "Too many failed attempts. Try again in %(minutos)d minutes."
 
 #: core/validators.py:15
 #, python-format
@@ -119,7 +176,7 @@ msgstr "File type not allowed (%(tipo)s)."
 msgid "No existe ese ejemplar."
 msgstr "That copy does not exist."
 
-#: prestamos/api/views.py:32
+#: prestamos/api/views.py:33
 msgid "Solo el socio del préstamo o el personal pueden hacer esto."
 msgstr "Only the member who has the loan or the staff can do this."
 
@@ -138,6 +195,10 @@ msgstr "The loan had already been returned."
 #: prestamos/exceptions.py:19
 msgid "Este préstamo no se puede renovar."
 msgstr "This loan cannot be renewed."
+
+#: prestamos/exceptions.py:25
+msgid "Has alcanzado el máximo de préstamos activos."
+msgstr "You have reached the maximum number of active loans."
 
 #: prestamos/models.py:34
 msgid "Activo"
@@ -179,25 +240,41 @@ msgstr "loan"
 msgid "préstamos"
 msgstr "loans"
 
-#: prestamos/services.py:47
-#, python-format
-msgid "El ejemplar %(codigo)s no está disponible"
-msgstr "Copy %(codigo)s is not available"
+#: prestamos/models.py:66
+msgid "Puede renovar préstamos"
+msgstr "Can renew loans"
 
-#: prestamos/services.py
+#: prestamos/models.py:67
+msgid "Puede condonar multas"
+msgstr "Can waive fines"
+
+#: prestamos/models.py:68
+msgid "Puede ver estadísticas de préstamos"
+msgstr "Can view loan statistics"
+
+#: prestamos/models.py:127
+msgid "préstamo activo"
+msgstr "active loan"
+
+#: prestamos/models.py:128
+msgid "préstamos activos"
+msgstr "active loans"
+
+#: prestamos/services.py:53
 #, python-format
 msgid "Ya tienes %(n)s préstamos activos, el máximo."
 msgstr "You already have %(n)s active loans, the maximum."
 
-#: prestamos/exceptions.py
-msgid "Has alcanzado el máximo de préstamos activos."
-msgstr "You have reached the maximum number of active loans."
+#: prestamos/services.py:58
+#, python-format
+msgid "El ejemplar %(codigo)s no está disponible"
+msgstr "Copy %(codigo)s is not available"
 
-#: prestamos/services.py:96
+#: prestamos/services.py:107
 msgid "Solo se renuevan préstamos activos."
 msgstr "Only active loans can be renewed."
 
-#: prestamos/services.py:99
+#: prestamos/services.py:110
 msgid "Un préstamo vencido no se renueva: devuélvelo."
 msgstr "An overdue loan cannot be renewed: return it."
 
@@ -209,17 +286,17 @@ msgstr "Good morning"
 msgid "Buenas tardes"
 msgstr "Good afternoon"
 
-#: prestamos/views.py:29
+#: prestamos/views.py:34
 msgid "El enlace ha caducado"
 msgstr "The link has expired"
 
-#: prestamos/views.py
-msgid "Este enlace ya se ha usado"
-msgstr "This link has already been used"
-
-#: prestamos/views.py:31
+#: prestamos/views.py:36
 msgid "Enlace no válido"
 msgstr "Invalid link"
+
+#: prestamos/views.py:39
+msgid "Este enlace ya se ha usado"
+msgstr "This link has already been used"
 
 #: templates/emails/_tabla_prestamos.html:5
 msgid "Libro"
@@ -260,11 +337,11 @@ msgstr "return by"
 msgid "días"
 msgstr "days"
 
-#: usuarios/api/auth.py:63
+#: usuarios/api/auth.py:87
 msgid "Sin sesión."
 msgstr "No session."
 
-#: usuarios/api/serializers.py:49
+#: usuarios/api/serializers.py:72
 msgid "La contraseña actual no es correcta."
 msgstr "The current password is not correct."
 
@@ -279,6 +356,22 @@ msgstr "If the email exists, we have sent you a link."
 #: usuarios/exceptions.py:10
 msgid "Enlace no válido o caducado."
 msgstr "Invalid or expired link."
+
+#: usuarios/models.py:29
+msgid "usuario"
+msgstr "user"
+
+#: usuarios/models.py:30
+msgid "usuarios"
+msgstr "users"
+
+#: usuarios/models.py:51
+msgid "perfil de socio"
+msgstr "member profile"
+
+#: usuarios/models.py:52
+msgid "perfiles de socio"
+msgstr "member profiles"
 
 #: usuarios/tasks.py:15
 msgid "Completa tu registro"
