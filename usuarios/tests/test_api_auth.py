@@ -329,3 +329,20 @@ def test_me_no_deja_cambiar_permisos_con_patch(api, ana):
     )
     assert r.status_code == 200
     assert r.json()["es_personal"] is False and r.json()["permisos"] == []
+
+
+def test_la_cola_no_guarda_el_enlace(api, ana, django_capture_on_commit_callbacks):
+    # Los argumentos de una task se guardan en la tabla de la cola: solo el id, el token lo genera la task
+    from django.tasks.signals import task_enqueued
+
+    encoladas = []
+    task_enqueued.connect(
+        apuntar := lambda sender, task_result, **_: encoladas.append(task_result.args)
+    )
+    try:
+        with django_capture_on_commit_callbacks(execute=True):
+            api.post("/api/v1/auth/recuperar-password/", {"email": "ana@example.com"})
+    finally:
+        task_enqueued.disconnect(apuntar)
+    assert encoladas == [[ana.pk]]  # lo que guardaría django_tasks_db: el id, sin enlace
+    assert enlace_del_email()  # y el email lleva su enlace

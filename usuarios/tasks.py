@@ -4,12 +4,15 @@ from django.tasks import task
 from django.utils import translation
 from django.utils.translation import gettext as _
 
+from .enlaces import generar_enlace
 from .models import Usuario
 
 
 @task(queue_name="emails", priority=50)  # más prioridad que los recordatorios: el usuario espera
-def enviar_email_completar_registro(usuario_id: int, enlace: str) -> None:
+def enviar_email_completar_registro(usuario_id: int) -> None:
     usuario = Usuario.objects.get(pk=usuario_id)
+    # El enlace, aquí y no al encolar: el token no se guarda en la cola
+    enlace = generar_enlace(usuario, "completar-registro")
     with translation.override(usuario.idioma):  # en una tarea no hay idioma activo: el del usuario
         send_mail(
             _("Completa tu registro"),
@@ -25,8 +28,10 @@ def enviar_email_completar_registro(usuario_id: int, enlace: str) -> None:
 
 
 @task(queue_name="emails", priority=50)
-def enviar_email_cuenta_existente(usuario_id: int, enlace: str) -> None:
+def enviar_email_cuenta_existente(usuario_id: int) -> None:
     usuario = Usuario.objects.get(pk=usuario_id)
+    # El enlace, aquí y no al encolar: el token no se guarda en la cola
+    enlace = generar_enlace(usuario, "nueva-password")
     with translation.override(usuario.idioma):
         send_mail(
             _("Ya tienes una cuenta"),
@@ -42,8 +47,10 @@ def enviar_email_cuenta_existente(usuario_id: int, enlace: str) -> None:
 
 
 @task(queue_name="emails", priority=50)
-def enviar_email_recuperacion(usuario_id: int, enlace: str) -> None:
+def enviar_email_recuperacion(usuario_id: int) -> None:
     usuario = Usuario.objects.get(pk=usuario_id)
+    # El enlace, aquí y no al encolar: el token no se guarda en la cola
+    enlace = generar_enlace(usuario, "nueva-password")
     with translation.override(usuario.idioma):
         send_mail(
             _("Recupera tu contraseña"),
