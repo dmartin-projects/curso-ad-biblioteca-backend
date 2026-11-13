@@ -351,6 +351,7 @@ CSP_POLITICA = {
 SECURE_CSP_REPORT_ONLY = {**CSP_POLITICA, "report-uri": "/csp-report/"}
 
 # ── Logging (módulo 30) ──
+ACCESS_LOG = {"handlers": ["consola"], "filters": ["sin_sondas"], "propagate": False}
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,  # ⚠️ con True silenciarías los loggers de Django y librerías
@@ -380,11 +381,14 @@ LOGGING = {
         "httpx": {"level": "WARNING"},
         "weasyprint": {"level": "WARNING"},  # INFO es muy ruidoso (cada paso del PDF)
         "fontTools": {"level": "WARNING"},
-        # Una línea por petición: sin las sondas de salud que van bien (core/logging.py)
-        "django.server": {"filters": ["sin_sondas"]},
-        "django.channels.server": {"filters": ["sin_sondas"]},
-        "uvicorn.access": {"filters": ["sin_sondas"]},
-        "gunicorn.access": {"filters": ["sin_sondas"]},
+        # Una línea por petición, sin las sondas de salud que van bien (core/logging.py). Con el handler y
+        # propagate explícitos: dictConfig QUITA los handlers que el logger ya tuviera (los que pone
+        # uvicorn o runserver) y, sin ellos, el access log desaparece entero. Así, además, sale con el
+        # mismo formato que el resto (JSON en producción)
+        "django.server": ACCESS_LOG,
+        "django.channels.server": ACCESS_LOG,
+        "uvicorn.access": ACCESS_LOG,
+        "gunicorn.access": ACCESS_LOG,
     },
 }
 
