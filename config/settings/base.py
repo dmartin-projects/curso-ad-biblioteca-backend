@@ -426,6 +426,9 @@ CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_ROUTES = {
     "*.tasks.enviar_*": {"queue": "emails"},
     "tickets.tasks.*": {"queue": "ocr"},
+    # Módulo 27: bulkhead. Si Open Library se vuelve lenta, sus tareas solo ocupan los workers de su
+    # cola (celery -A config worker -Q apis_externas -c 2): los de default siguen libres
+    "catalogo.tasks.completar_desde_openlibrary": {"queue": "apis_externas"},
 }
 CELERY_BEAT_SCHEDULE = {
     "purgar-claves-idempotencia": {  # módulo 39

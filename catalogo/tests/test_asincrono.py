@@ -12,8 +12,10 @@ from django.test import AsyncClient
 from django.urls import reverse
 from django.utils import timezone
 
+from catalogo import asincrono
 from catalogo.asincrono import GOOGLE_BOOKS, OPENLIBRARY, PORTADA
 from catalogo.models import Ejemplar, Libro
+from core.bulkhead import Compartimento
 from prestamos.models import Prestamo
 from usuarios.models import Usuario
 
@@ -107,3 +109,12 @@ def test_sse_envia_los_prestamos_activos():
         return evento
 
     assert async_to_sync(primer_evento)() == b'data: {"activos": 2}\n\n'
+
+
+def test_con_el_compartimento_de_open_library_lleno_google_books_sigue(apis, monkeypatch):
+    """Módulo 27: sin plazas libres para Open Library, la respuesta sale al momento sin sus datos (como
+    si hubiera fallado) y Google Books no se entera."""
+    monkeypatch.setitem(asincrono.COMPARTIMENTOS, "openlibrary", Compartimento("openlibrary", 0))
+    datos = pedir(reverse("catalogo:info_libro", args=[ISBN])).json()
+    assert datos["openlibrary"] is None and datos["tiene_portada"] is False
+    assert datos["google_books"] == 3

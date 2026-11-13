@@ -5,18 +5,30 @@ import httpx
 from django.contrib.auth.decorators import login_not_required
 from django.http import JsonResponse
 
+from core.bulkhead import Compartimento, CompartimentoLleno
+
 from .models import Libro
 
 OPENLIBRARY = "https://openlibrary.org/isbn/{isbn}.json"
 GOOGLE_BOOKS = "https://www.googleapis.com/books/v1/volumes"
 PORTADA = "https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg"
 
+# Módulo 27: llamadas en vuelo por proceso y servicio. Con un pico de peticiones y Open Library lenta,
+# las de más no esperan: salen sin ese dato (como si hubiera fallado), y Google Books sigue a lo suyo
+COMPARTIMENTOS = {
+    "openlibrary": Compartimento("openlibrary", 20),
+    "google_books": Compartimento("google_books", 20),
+}
+
 
 def _peticiones(client: httpx.AsyncClient, isbn: str):
     return [
-        client.get(OPENLIBRARY.format(isbn=isbn)),
-        client.get(GOOGLE_BOOKS, params={"q": f"isbn:{isbn}"}),
-        client.head(PORTADA.format(isbn=isbn)),
+        COMPARTIMENTOS["openlibrary"].llamar(client.get(OPENLIBRARY.format(isbn=isbn))),
+        COMPARTIMENTOS["google_books"].llamar(
+            client.get(GOOGLE_BOOKS, params={"q": f"isbn:{isbn}"})
+        ),
+        # la portada es del mismo servicio que el libro: su mismo compartimento
+        COMPARTIMENTOS["openlibrary"].llamar(client.head(PORTADA.format(isbn=isbn))),
     ]
 
 
@@ -55,7 +67,7 @@ async def info_libro_secuencial(request, isbn: str):
         for peticion in _peticiones(client, isbn):
             try:
                 resultados.append(await peticion)
-            except httpx.HTTPError as error:
+            except (httpx.HTTPError, CompartimentoLleno) as error:
                 resultados.append(error)
     libro = await Libro.objects.filter(isbn=isbn).afirst()
     return _respuesta(isbn, libro, *resultados)
