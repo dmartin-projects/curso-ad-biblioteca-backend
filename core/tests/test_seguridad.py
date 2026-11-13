@@ -64,9 +64,23 @@ def test_notas_exigen_token_csrf(ana_y_luis):
 def test_crear_libro_exige_permiso(client, ana_y_luis):
     datos = json.dumps({"titulo": "Hyperion", "isbn": "9788498003253"})
     url = reverse("catalogo:crear_libro")
+    assert (
+        client.post(url, datos, content_type="application/json").status_code == 401
+    )  # sin sesión (módulo 14)
+    client.force_login(ana_y_luis[0])  # con sesión pero sin catalogo.add_libro: 403
     assert client.post(url, datos, content_type="application/json").status_code == 403
-    client.force_login(ana_y_luis[0])  # un socio tampoco: hace falta catalogo.add_libro
-    assert client.post(url, datos, content_type="application/json").status_code == 403
+
+
+def test_login_obligatorio_por_defecto(client, ana_y_luis):
+    """Módulo 14: sin @login_not_required, ninguna view de Django se abre sin sesión."""
+    url = reverse("prestamos:lista")
+    r = client.get(url)  # quien espera JSON: 401 con el formato de error de siempre
+    assert (r.status_code, r.json()["type"]) == (401, "sin_sesion")
+    r = client.get(url, headers={"accept": "text/html"})  # un navegador: al formulario de login
+    assert r.status_code == 302 and r["location"].startswith(reverse("login"))
+    assert client.get(reverse("health")).status_code == 200  # las públicas, marcadas a propósito
+    client.force_login(ana_y_luis[0])
+    assert client.get(url).status_code == 200
 
 
 # ── 2. CORS ──

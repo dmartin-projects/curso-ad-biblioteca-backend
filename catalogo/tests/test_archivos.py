@@ -84,7 +84,7 @@ def test_descarga_solo_staff(client, libro):
     libro.ficha_pdf.save("ficha.pdf", ContentFile(PDF))
     url = reverse("catalogo:descargar_ficha", args=[libro.pk])
 
-    assert client.get(url).status_code == 302  # anónimo → al login del admin
+    assert client.get(url).status_code == 401  # anónimo: el middleware del módulo 14 contesta antes
     socio = Usuario.objects.create_user("ana@example.com")
     client.force_login(socio)
     r = client.get(url)

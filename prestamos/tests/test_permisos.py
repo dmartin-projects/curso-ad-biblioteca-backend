@@ -60,7 +60,9 @@ def test_renovar_segun_rol(client, escena):
 
 
 def test_mis_prestamos_y_404_para_ajenos(client, escena):
-    assert client.get("/prestamos/").status_code == 403  # sin login (raise_exception)
+    assert (
+        client.get("/prestamos/").status_code == 401
+    )  # sin sesión: el middleware del módulo 14 contesta antes
     client.force_login(escena["ana"])
     ids = [p["id"] for p in client.get("/prestamos/").json()["results"]]
     assert ids == [escena["de_ana"].pk]

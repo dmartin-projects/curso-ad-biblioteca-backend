@@ -2,6 +2,7 @@
 import asyncio
 
 import httpx
+from django.contrib.auth.decorators import login_not_required
 from django.http import JsonResponse
 
 from .models import Libro
@@ -34,6 +35,7 @@ def _respuesta(isbn, libro, openlib, google, portada) -> JsonResponse:
     )
 
 
+@login_not_required
 async def info_libro(request, isbn: str):
     async with httpx.AsyncClient(timeout=5, follow_redirects=True) as client:
         # Tres llamadas EN PARALELO: tarda lo que la más lenta, no la suma
@@ -45,6 +47,7 @@ async def info_libro(request, isbn: str):
     return _respuesta(isbn, libro, openlib, google, portada)
 
 
+@login_not_required
 async def info_libro_secuencial(request, isbn: str):
     """Solo para comparar (ejercicio 2): las mismas llamadas, una detrás de otra."""
     resultados = []

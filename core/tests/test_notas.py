@@ -46,7 +46,9 @@ def test_crear_y_listar_notas_de_cualquier_objeto(client, escena):
 
 
 def test_validaciones_y_permisos(client, escena):
-    assert client.get(f"/notas/catalogo/libro/{escena['libro'].pk}/").status_code == 302  # login
+    assert (
+        client.get(f"/notas/catalogo/libro/{escena['libro'].pk}/").status_code == 401
+    )  # sin sesión (módulo 14)
     client.force_login(escena["ana"])
     assert client.get("/notas/usuarios/usuario/1/").status_code == 404  # modelo no permitido
     assert client.get("/notas/catalogo/libro/999/").status_code == 404

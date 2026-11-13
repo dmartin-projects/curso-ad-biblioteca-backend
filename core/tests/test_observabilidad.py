@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 import sentry_sdk
+from django.contrib.auth.decorators import login_not_required
 from django.db import connection
 from django.http import HttpResponse
 from django.urls import path
@@ -18,11 +19,13 @@ from core.middleware import request_id_var
 pytestmark = pytest.mark.django_db
 
 
+@login_not_required
 def vista_que_registra(request):
     logging.getLogger("prestamos.services").info("Préstamo solicitado")
     return HttpResponse("ok")
 
 
+@login_not_required
 def vista_que_falla(request):
     raise ZeroDivisionError("ups")
 

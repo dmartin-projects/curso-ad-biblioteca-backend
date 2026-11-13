@@ -1,7 +1,7 @@
 import json
 import logging
 
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.contrib.contenttypes.models import ContentType
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
@@ -64,6 +64,7 @@ def ultimas_notas() -> list[dict]:
 csp_logger = logging.getLogger("seguridad.csp")
 
 
+@login_not_required
 @csrf_exempt  # ✅ justificado: lo envía el navegador sin token; no usa la sesión ni cambia nada
 @require_POST
 def csp_report(request):
@@ -85,10 +86,12 @@ from django.core.cache import cache  # noqa: E402
 from django.db import connection  # noqa: E402
 
 
+@login_not_required
 def health_live(request):  # ¿el proceso responde? (no toca nada más)
     return JsonResponse({"ok": True})
 
 
+@login_not_required
 def health_ready(request):  # ¿puede atender? (BD y caché)
     estado = {}
     try:

@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_not_required
 from django.core import signing
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -19,6 +20,7 @@ def generar_enlace_renovacion(request, prestamo: Prestamo) -> str:
     return request.build_absolute_uri(reverse("prestamos:renovar", kwargs={"token": token}))
 
 
+@login_not_required
 @require_http_methods(["GET", "POST"])
 def renovar(request, token):
     """GET muestra qué se renovaría; solo POST renueva.

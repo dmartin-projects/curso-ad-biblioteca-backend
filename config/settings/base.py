@@ -76,6 +76,10 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Módulo 14: todo exige login salvo lo marcado con @login_not_required (secure by default; 401 en JSON a quien no
+    # pide HTML). Las views de DRF quedan fuera (DRF las marca login_required = False): allí manda
+    # DEFAULT_PERMISSION_CLASSES
+    "core.login_requerido.LoginRequeridoMiddleware",
     "core.middleware.zona_horaria_middleware",  # después de Auth (usa request.user)
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

@@ -93,7 +93,7 @@ def multa(prestamos):
 
 def test_recibo_pdf_solo_para_su_socio_o_bibliotecario(client, socio, multa):
     url = reverse("prestamos:recibo_multa", args=[multa.pk])
-    assert client.get(url).status_code == 302  # anónimo → login
+    assert client.get(url).status_code == 401  # anónimo (módulo 14)
 
     client.force_login(Usuario.objects.create_user("luis@example.com"))
     assert client.get(url).status_code == 404  # multa ajena

@@ -1,11 +1,13 @@
 import json
 from urllib.parse import urlencode
 
+from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_GET, require_http_methods
 
 from core.cache import obtener_version
@@ -23,6 +25,7 @@ def libro_a_dict(libro: Libro) -> dict:
     }
 
 
+@login_not_required
 @require_GET
 def lista_libros(request):
     libros = Libro.objects.para_listado().order_by("titulo")
@@ -43,6 +46,7 @@ def lista_libros(request):
     )
 
 
+@login_not_required
 @require_http_methods(["GET", "PATCH", "DELETE"])
 def detalle_libro(request, pk):
     libro = get_object_or_404(Libro.objects.prefetch_related("autores"), pk=pk)
@@ -70,6 +74,7 @@ def detalle_libro(request, pk):
     return HttpResponse(status=204)
 
 
+@login_not_required
 @require_GET
 def detalle_autor(request, slug):
     autor = get_object_or_404(Autor.objects.prefetch_related("libros"), slug=slug)
@@ -82,11 +87,13 @@ def detalle_autor(request, slug):
     )
 
 
+@login_not_required
 @require_GET
 def libro_por_isbn(request, isbn):
     return JsonResponse(libro_a_dict(get_object_or_404(Libro, isbn=isbn)))
 
 
+@login_not_required
 @require_GET
 def libros_por_anio(request, anio):
     libros = Libro.objects.prefetch_related("autores").filter(publicado__year=anio)
@@ -102,6 +109,7 @@ from django.views.generic.list import BaseListView  # noqa: E402
 from .mixins import FiltrosLibroMixin, JSONResponseMixin  # noqa: E402
 
 
+@method_decorator(login_not_required, name="dispatch")
 class LibroListJSON(JSONResponseMixin, FiltrosLibroMixin, BaseListView):
     paginate_by = 20
 
@@ -124,6 +132,7 @@ class LibroListJSON(JSONResponseMixin, FiltrosLibroMixin, BaseListView):
         }
 
 
+@method_decorator(login_not_required, name="dispatch")
 class AutorDetailJSON(JSONResponseMixin, BaseDetailView):
     model = Autor  # busca por slug porque la URL trae <slug:slug> (slug_url_kwarg = "slug")
 
@@ -139,6 +148,7 @@ class AutorDetailJSON(JSONResponseMixin, BaseDetailView):
         }
 
 
+@method_decorator(login_not_required, name="dispatch")
 class ExportarLibrosCSV(FiltrosLibroMixin, BaseListView):
     def render_to_response(self, context, **response_kwargs):
         respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
@@ -187,6 +197,7 @@ from django.contrib.postgres.search import (  # noqa: E402
 from django.db.models import F  # noqa: E402
 
 
+@login_not_required
 @require_GET
 def buscar_libros(request):
     texto = request.GET.get("q", "").strip()
@@ -217,6 +228,7 @@ def sin_acentos(texto: str) -> str:
     )
 
 
+@login_not_required
 @require_GET
 def autocompletar_autores(request):
     q = sin_acentos(request.GET.get("q", "").strip())
@@ -239,6 +251,7 @@ def registrar_visto(request, pk: int) -> None:
     request.session["vistos"] = [pk, *vistos][:MAX_VISTOS]  # reasignar: Django marca la sesión
 
 
+@login_not_required
 @require_GET
 def recientes(request):
     ids = request.session.get("vistos", [])
