@@ -283,6 +283,12 @@ def test_recuperar_misma_respuesta_exista_o_no(api, ana, django_capture_on_commi
     assert len(mail.outbox) == 1  # solo al que existe
 
 
+def test_recuperar_con_un_body_que_no_es_un_email_es_400(api):
+    # Con request.data.get, una lista llegaba al filtro del ORM: un 500 en un endpoint público
+    r = api.post("/api/v1/auth/recuperar-password/", {"email": ["ana@example.com"]}, format="json")
+    assert r.status_code == 400
+
+
 def test_recuperar_y_el_enlace_es_de_un_solo_uso(api, ana, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         api.post("/api/v1/auth/recuperar-password/", {"email": "ana@example.com"})

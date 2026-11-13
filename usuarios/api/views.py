@@ -96,7 +96,11 @@ class SolicitarRecuperacion(VistaPublicaAuth):
 
     @extend_schema(request=EmailSerializer, responses=MensajeSerializer)
     def post(self, request, **kwargs):
-        solicitar_recuperacion(request.data.get("email", ""))
+        s = EmailSerializer(
+            data=request.data
+        )  # como cualquier body: validado (una lista aquí era un 500)
+        s.is_valid(raise_exception=True)
+        solicitar_recuperacion(s.validated_data["email"])
         # 🔐 misma respuesta exista o no: no reveles qué emails están registrados
         return Response({"detail": _("Si el email existe, te hemos enviado un enlace.")})
 

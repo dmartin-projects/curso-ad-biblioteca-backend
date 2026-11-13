@@ -94,4 +94,6 @@ class AccessSerializer(serializers.Serializer):
 
 
 class EmailSerializer(serializers.Serializer):
+    """El body de pedir la recuperación. Un email mal escrito es un 400, que no dice nada de qué cuentas existen."""
+
     email = serializers.EmailField()
