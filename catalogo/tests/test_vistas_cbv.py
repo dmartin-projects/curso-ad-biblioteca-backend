@@ -29,6 +29,13 @@ def test_lista_cbv_con_los_mismos_filtros(client):
     assert client.post("/catalogo/v2/libros/").status_code == 405  # BaseListView solo define get
 
 
+@pytest.mark.parametrize("desde", ["²", "0", "99999", "-5", "abc"])
+@pytest.mark.parametrize("ruta", ["/catalogo/libros/", "/catalogo/v2/libros/"])
+def test_un_desde_que_no_es_un_anio_se_ignora_sin_500(client, ruta, desde):
+    # "²".isdigit() es True y int("²") falla; el año 0 o el 99999 revientan al convertirlo en fecha
+    assert client.get(ruta, {"desde": desde}).json()["count"] == 2
+
+
 def test_autor_cbv(client):
     r = client.get("/catalogo/v2/autores/le-guin/").json()
     assert r["nombre"] == "Ursula K. Le Guin" and r["libros"][0]["titulo"] == "Los desposeídos"

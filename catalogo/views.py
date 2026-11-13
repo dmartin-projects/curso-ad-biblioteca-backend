@@ -34,7 +34,8 @@ def lista_libros(request):
     if autor := request.GET.get("autor"):
         libros = libros.de_autor(autor)
     if desde := request.GET.get("desde"):
-        if desde.isdigit():
+        # isascii(): "²" también es isdigit() y int() falla; y un año fuera de 1-9999 revienta en la BD (500)
+        if desde.isascii() and desde.isdigit() and 1 <= int(desde) <= 9999:
             libros = libros.filter(publicado__year__gte=int(desde))
     pagina = Paginator(libros, 20).get_page(request.GET.get("page"))
     return JsonResponse(

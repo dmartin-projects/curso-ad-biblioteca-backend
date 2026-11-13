@@ -21,6 +21,9 @@ class FiltrosLibroMixin:
             qs = qs.buscar(q)
         if autor := params.get("autor"):
             qs = qs.de_autor(autor)
-        if (desde := params.get("desde")) and desde.isdigit():
+        desde = params.get(
+            "desde", ""
+        )  # como en lista_libros: solo un año de verdad, o se ignora (nunca un 500)
+        if desde.isascii() and desde.isdigit() and 1 <= int(desde) <= 9999:
             qs = qs.filter(publicado__year__gte=int(desde))
         return qs
