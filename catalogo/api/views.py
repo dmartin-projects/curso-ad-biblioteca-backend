@@ -221,6 +221,17 @@ class AutorViewSet(viewsets.ModelViewSet):
 
         serializer.save(slug=slugify(serializer.validated_data["nombre"]))
 
+    @extend_schema(request=AutorSerializer(many=True), responses={201: AutorSerializer(many=True)})
+    @action(detail=False, methods=["post"], url_path="en-bloque")
+    def en_bloque(self, request, **kwargs):
+        """POST /autores/en-bloque/ con una lista de autores: todos o ninguno (módulo 33)."""
+        serializer = self.get_serializer(
+            data=request.data, many=True, allow_empty=False, max_length=100
+        )
+        serializer.is_valid(raise_exception=True)  # vacía, más de 100 o algún autor mal: 400
+        autores = serializer.save()  # → AutoresEnBloqueSerializer.create: una INSERT
+        return Response(self.get_serializer(autores, many=True).data, status=201)
+
 
 class GeneroViewSet(viewsets.ModelViewSet):
     """Permisos de modelo de Django: se gestionan desde el admin asignando grupos (módulo 36)."""

@@ -2,9 +2,11 @@
 from django.core.validators import FileExtensionValidator
 from django.db import transaction
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
+from catalogo import services
 from catalogo.busqueda import actualizar_busqueda
 from catalogo.fields import ISBNField
 from catalogo.models import Autor, Autoria, Genero, Libro
@@ -22,11 +24,34 @@ class BaseSerializer(serializers.ModelSerializer):
     }
 
 
+class AutoresEnBloqueSerializer(serializers.ListSerializer):
+    """Módulo 33: AutorSerializer(data=[...], many=True) crea esta lista. Cada autor lo valida
+    AutorSerializer, como siempre; aquí va lo que solo se ve mirando la lista entera: nombres
+    repetidos, entre ellos o con los que ya existen. Con una query para todos, no una por autor."""
+
+    def to_internal_value(self, data):
+        autores = super().to_internal_value(data)  # aquí ya saltan los errores de cada autor
+        slugs = [slugify(a["nombre"]) for a in autores]
+        existentes = set(Autor.objects.filter(slug__in=slugs).values_list("slug", flat=True))
+        errores, vistos = [], set()
+        for slug in slugs:
+            repetido = slug in existentes or slug in vistos
+            errores.append({"nombre": [_("Ya hay un autor con este nombre.")]} if repetido else {})
+            vistos.add(slug)
+        if any(errores):  # una lista con la forma de la de entrada: {} para los que están bien
+            raise serializers.ValidationError(errores)
+        return autores
+
+    def create(self, validated_data):
+        return services.crear_autores(validated_data)
+
+
 class AutorSerializer(serializers.ModelSerializer):
     class Meta:
         model = Autor
         fields = ["id", "nombre", "apellidos", "slug", "nacimiento"]
         read_only_fields = ["slug"]
+        list_serializer_class = AutoresEnBloqueSerializer  # con many=True (módulo 33)
 
 
 class GeneroSerializer(serializers.ModelSerializer):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 07:24+0100\n"
+"POT-Creation-Date: 2026-11-13 08:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,21 +17,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: catalogo/api/serializers.py:85
+#: catalogo/api/serializers.py:39
+msgid "Ya hay un autor con este nombre."
+msgstr "There is already an author with this name."
+
+#: catalogo/api/serializers.py:110
 msgid "La fecha de publicación no puede ser futura."
 msgstr "The publication date cannot be in the future."
 
-#: catalogo/api/serializers.py:90
+#: catalogo/api/serializers.py:115
 msgid "Indica al menos un autor."
 msgstr "Add at least one author."
 
-#: catalogo/api/serializers.py:92
+#: catalogo/api/serializers.py:117
 msgid "Hay autores repetidos."
 msgstr "There are duplicate authors."
 
 #: catalogo/api/views.py:158
 msgid "Este libro no tiene portada."
 msgstr "This book has no cover."
+
+#: catalogo/exceptions.py:11
+msgid "Alguno de esos autores acaba de darse de alta. Repite la petición."
+msgstr "One of those authors was just added. Repeat the request."
 
 #: catalogo/models.py:38
 msgid "autores"
@@ -62,8 +70,7 @@ msgid "Inglés"
 msgstr "English"
 
 #: core/api/condiciones.py:24
-msgid ""
-"Para modificarlo, envía If-Match con la ETag de la versión que has leído."
+msgid "Para modificarlo, envía If-Match con la ETag de la versión que has leído."
 msgstr "To change it, send If-Match with the ETag of the version you read."
 
 #: core/api/condiciones.py:30
@@ -115,15 +122,11 @@ msgid "La operación no es posible en el estado actual."
 msgstr "The operation is not possible in the current state."
 
 #: core/idempotencia.py:45
-msgid ""
-"Esta Idempotency-Key ya se usó con otra petición: genera una nueva para cada "
-"operación."
+msgid "Esta Idempotency-Key ya se usó con otra petición: genera una nueva para cada operación."
 msgstr "This Idempotency-Key was already used with a different request: generate a new one for each operation."
 
 #: core/idempotencia.py:53
-msgid ""
-"La petición con esta Idempotency-Key aún se está procesando. Reinténtala en "
-"unos segundos."
+msgid "La petición con esta Idempotency-Key aún se está procesando. Reinténtala en unos segundos."
 msgstr "The request with this Idempotency-Key is still being processed. Retry in a few seconds."
 
 #: core/idempotencia.py:66
@@ -153,9 +156,7 @@ msgstr "You do not have permission to delete books."
 
 #: core/seguridad.py:35
 #, python-format
-msgid ""
-"Demasiados intentos fallidos. Vuelve a intentarlo dentro de %(minutos)d "
-"minutos."
+msgid "Demasiados intentos fallidos. Vuelve a intentarlo dentro de %(minutos)d minutos."
 msgstr "Too many failed attempts. Try again in %(minutos)d minutes."
 
 #: core/validators.py:15
@@ -176,7 +177,7 @@ msgstr "File type not allowed (%(tipo)s)."
 msgid "No existe ese ejemplar."
 msgstr "That copy does not exist."
 
-#: prestamos/api/views.py:33
+#: prestamos/api/views.py:34
 msgid "Solo el socio del préstamo o el personal pueden hacer esto."
 msgstr "Only the member who has the loan or the staff can do this."
 
@@ -385,16 +386,14 @@ msgid ""
 "Para completar tu registro, elige tu contraseña en este enlace:\n"
 "%(enlace)s\n"
 "\n"
-"Si no te has registrado tú, ignora este mensaje: sin ese paso la cuenta no "
-"se activa."
+"Si no te has registrado tú, ignora este mensaje: sin ese paso la cuenta no se activa."
 msgstr ""
 "Hello %(nombre)s,\n"
 "\n"
 "To complete your registration, choose your password with this link:\n"
 "%(enlace)s\n"
 "\n"
-"If you did not sign up, ignore this message: without that step the account "
-"is not activated."
+"If you did not sign up, ignore this message: without that step the account is not activated."
 
 #: usuarios/tasks.py:32
 msgid "Ya tienes una cuenta"
@@ -405,16 +404,14 @@ msgstr "You already have an account"
 msgid ""
 "Hola %(nombre)s:\n"
 "\n"
-"Alguien ha intentado registrarse con este email, pero ya tienes una cuenta. "
-"Si no recuerdas la contraseña, elige una nueva aquí:\n"
+"Alguien ha intentado registrarse con este email, pero ya tienes una cuenta. Si no recuerdas la contraseña, elige una nueva aquí:\n"
 "%(enlace)s\n"
 "\n"
 "Si no has sido tú, ignora este mensaje: tu cuenta no ha cambiado."
 msgstr ""
 "Hello %(nombre)s,\n"
 "\n"
-"Someone tried to sign up with this email, but you already have an account. "
-"If you do not remember your password, choose a new one here:\n"
+"Someone tried to sign up with this email, but you already have an account. If you do not remember your password, choose a new one here:\n"
 "%(enlace)s\n"
 "\n"
 "If it was not you, ignore this message: your account has not changed."

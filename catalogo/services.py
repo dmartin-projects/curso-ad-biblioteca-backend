@@ -3,11 +3,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from django import forms
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
+from .exceptions import AutorRepetido
 from .forms import BaseFilasFormSet, FilaImportacionForm, a_datos_formset
 from .models import Autor, Libro
+from .signals import una_invalidacion
 
 
 class FilaCSVForm(FilaImportacionForm):
@@ -57,3 +59,15 @@ def importar_libros(filas: list[dict], guardar: bool = True) -> ResultadoImporta
         if not guardar:
             transaction.set_rollback(True)  # dry-run: se ha ejecutado todo y se deshace al final
     return resultado
+
+
+def crear_autores(datos: list[dict]) -> list[Autor]:
+    """Módulo 33: muchos autores con UNA INSERT (POST /autores/en-bloque/). bulk_create no llama a
+    save() ni emite post_save: el slug se calcula aquí y la caché del catálogo se invalida con
+    una_invalidacion(), una vez, al confirmar. Todos o ninguno."""
+    autores = [Autor(**d, slug=slugify(d["nombre"])) for d in datos]
+    try:
+        with transaction.atomic(), una_invalidacion():
+            return Autor.objects.bulk_create(autores)
+    except IntegrityError:  # el serializer ya miró los slugs; esto es otra petición a la vez
+        raise AutorRepetido() from None
