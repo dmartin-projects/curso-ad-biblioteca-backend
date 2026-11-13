@@ -16,6 +16,7 @@ from core.api.serializers import ProblemaSerializer
 from core.idempotencia import CABECERA_IDEMPOTENCIA, idempotente
 from core.pagination import PaginacionCursorPrestamos
 from core.permissions import EsBibliotecario, es_personal
+from core.streaming import con_el_contexto_de_la_peticion
 from prestamos import services
 from prestamos.models import Prestamo
 
@@ -113,7 +114,9 @@ class PrestamoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
             for pk, titulo, email, inicio, estado in filas:
                 yield escritor.writerow([pk, titulo, email, inicio.isoformat(), estado])
 
-        response = StreamingHttpResponse(generar(), content_type="text/csv; charset=utf-8")
+        response = StreamingHttpResponse(
+            con_el_contexto_de_la_peticion(generar()), content_type="text/csv; charset=utf-8"
+        )
         response["Content-Disposition"] = 'attachment; filename="prestamos.csv"'
         return response
 

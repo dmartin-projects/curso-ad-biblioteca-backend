@@ -12,9 +12,12 @@ from django.http import HttpResponse
 from django.urls import path
 from pythonjsonlogger.json import JsonFormatter
 
+from catalogo import archivos
 from core.celery_signals import anadir_request_id, limpiar_request_id, recuperar_request_id
 from core.logging import RequestIdFilter, SinSondasDeSalud
 from core.middleware import request_id_var
+from core.streaming import con_el_contexto_de_la_peticion
+from usuarios.models import Usuario
 
 pytestmark = pytest.mark.django_db
 
@@ -163,3 +166,26 @@ def test_los_access_logs_siguen_escribiendo(nombre):
     logger = logging.getLogger(nombre)
     assert logger.handlers and not logger.propagate
     assert any(isinstance(f, SinSondasDeSalud) for f in logger.filters)
+
+
+def test_el_contexto_de_la_peticion_llega_al_cuerpo_del_streaming():
+    """Módulo 30: el cuerpo se genera cuando RequestIdMiddleware ya ha restaurado el id."""
+
+    def trozos():
+        yield request_id_var.get()
+
+    token = request_id_var.set("peticion-1")
+    sin, con = trozos(), con_el_contexto_de_la_peticion(trozos())  # se crean en la "view"
+    request_id_var.reset(token)  # lo que hace el middleware al volver
+    assert (list(sin), list(con)) == (["-"], ["peticion-1"])  # se consumen al enviar
+
+
+@pytest.mark.django_db
+def test_el_log_del_final_de_una_exportacion_lleva_su_request_id(client, monkeypatch):
+    staff = Usuario.objects.create_user("staff@example.com", is_staff=True)
+    client.force_login(staff)
+    vistos = []
+    monkeypatch.setattr(archivos.logger, "info", lambda *a: vistos.append(request_id_var.get()))
+    r = client.get("/catalogo/prestamos/exportar/", headers={"x-request-id": "exportacion-1"})
+    b"".join(r.streaming_content)
+    assert vistos == ["exportacion-1"]

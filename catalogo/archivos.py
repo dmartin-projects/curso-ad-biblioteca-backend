@@ -1,5 +1,6 @@
 # catalogo/archivos.py — vistas de subida y descarga (módulo 20)
 import csv
+import logging
 
 from django import forms
 from django.contrib.admin.views.decorators import staff_member_required
@@ -8,9 +9,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
 from storages.backends.s3 import S3Storage
 
+from core.streaming import con_el_contexto_de_la_peticion
 from prestamos.models import Prestamo
 
 from .models import Libro
+
+logger = logging.getLogger(__name__)
 
 
 class PortadaForm(forms.ModelForm):
@@ -78,17 +82,21 @@ def filas_prestamos():
         .order_by("pk")
         .iterator(chunk_size=2000)
     )
+    n = 0
     for p in prestamos:
+        n += 1
         yield writer.writerow(
             [p.pk, p.ejemplar.libro.titulo, p.socio.email, p.fecha_inicio.isoformat(), p.estado]
         )
+    # Al terminar de enviar, ya fuera de la view: con su request_id gracias al envoltorio (módulo 30)
+    logger.info("Exportados %d préstamos a CSV", n)
 
 
 @staff_member_required
 @require_GET
 def exportar_prestamos(request):
     return StreamingHttpResponse(
-        filas_prestamos(),
+        con_el_contexto_de_la_peticion(filas_prestamos()),
         content_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="prestamos.csv"'},
     )
