@@ -354,7 +354,10 @@ SECURE_CSP_REPORT_ONLY = {**CSP_POLITICA, "report-uri": "/csp-report/"}
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,  # ⚠️ con True silenciarías los loggers de Django y librerías
-    "filters": {"request_id": {"()": "core.logging.RequestIdFilter"}},
+    "filters": {
+        "request_id": {"()": "core.logging.RequestIdFilter"},
+        "sin_sondas": {"()": "core.logging.SinSondasDeSalud"},  # /health/ fuera de los access logs
+    },
     "formatters": {
         "texto": {"format": "{asctime} {levelname} {name} [{request_id}] {message}", "style": "{"},
         "json": {
@@ -377,6 +380,11 @@ LOGGING = {
         "httpx": {"level": "WARNING"},
         "weasyprint": {"level": "WARNING"},  # INFO es muy ruidoso (cada paso del PDF)
         "fontTools": {"level": "WARNING"},
+        # Una línea por petición: sin las sondas de salud que van bien (core/logging.py)
+        "django.server": {"filters": ["sin_sondas"]},
+        "django.channels.server": {"filters": ["sin_sondas"]},
+        "uvicorn.access": {"filters": ["sin_sondas"]},
+        "gunicorn.access": {"filters": ["sin_sondas"]},
     },
 }
 

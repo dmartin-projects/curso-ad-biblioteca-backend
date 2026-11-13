@@ -13,7 +13,7 @@ from django.urls import path
 from pythonjsonlogger.json import JsonFormatter
 
 from core.celery_signals import anadir_request_id, limpiar_request_id, recuperar_request_id
-from core.logging import RequestIdFilter
+from core.logging import RequestIdFilter, SinSondasDeSalud
 from core.middleware import request_id_var
 
 pytestmark = pytest.mark.django_db
@@ -135,3 +135,21 @@ def test_un_error_en_una_tarea_llega_a_sentry(sentry, celery_sin_propagar, mocke
     sentry_sdk.flush()
     tipos = [e["exception"]["values"][-1]["type"] for e in sentry.eventos]
     assert "ValueError" in tipos
+
+
+@pytest.mark.parametrize(
+    ("mensaje", "se_ve"),
+    [
+        ('"GET /health/ready/ HTTP/1.1" 200 15', False),  # runserver (django.server)
+        (
+            "HTTP GET /health/live/ 200 [0.01, 172.18.0.1:4471]",
+            False,
+        ),  # Daphne (django.channels.server)
+        ('172.18.0.1:4471 - "GET /health/ready/ HTTP/1.1" 200', False),  # uvicorn.access
+        ('172.18.0.1:4471 - "GET /health/ready/ HTTP/1.1" 503', True),  # la sonda falla: eso sí
+        ('"GET /catalogo/libros/ HTTP/1.1" 200 812', True),  # el resto, como siempre
+    ],
+)
+def test_las_sondas_que_van_bien_no_llenan_los_access_logs(mensaje, se_ve):
+    registro = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1, mensaje, None, None)
+    assert SinSondasDeSalud().filter(registro) is se_ve
