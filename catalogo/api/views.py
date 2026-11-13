@@ -119,6 +119,7 @@ EDITAR = extend_schema(
 class LibroViewSet(viewsets.ModelViewSet):
     permission_classes = LECTURA_O_PERSONAL  # (en el módulo 34: DjangoModelPermissions)
     queryset = Libro.objects.none()  # para el esquema OpenAPI
+    lookup_value_regex = r"\d+"  # módulo 39: /libros/abc/ no llega a la view (404, no 500)
     filterset_class = LibroFilter  # módulo 37
     search_fields = ["titulo", "=isbn", "autores__nombre"]
     ordering_fields = [
@@ -238,6 +239,7 @@ class GeneroViewSet(viewsets.ModelViewSet):
 
     permission_classes = [DjangoModelPermissions]
     queryset = Genero.objects.select_related("padre").order_by("nombre")
+    lookup_value_regex = r"\d+"
     serializer_class = GeneroSerializer
     pagination_class = None  # lista corta y acotada
 

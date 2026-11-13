@@ -42,6 +42,7 @@ class PrestamoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
 
     serializer_class = PrestamoSerializer
     queryset = Prestamo.objects.none()  # solo para el esquema OpenAPI: el real es get_queryset()
+    lookup_value_regex = r"\d+"  # módulo 39: /prestamos/abc/ → 404
     pagination_class = PaginacionCursorPrestamos  # módulo 37: historial con scroll infinito
     filter_backends = [DjangoFilterBackend]  # el orden lo fija el cursor (sin ?ordering=)
     filterset_class = PrestamoFilter
@@ -120,6 +121,7 @@ class PrestamoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
         response["Content-Disposition"] = 'attachment; filename="prestamos.csv"'
         return response
 
+    @extend_schema(responses=PrestamoSerializer(many=True))  # módulo 39: una lista, paginada
     @action(detail=False, methods=["get"])  # GET /prestamos/vencidos/
     def vencidos(self, request, **kwargs):
         qs = self.filter_queryset(self.get_queryset().vencidos())

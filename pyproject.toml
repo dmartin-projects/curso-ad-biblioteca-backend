@@ -52,6 +52,7 @@ dev = [
     "redis>=8.1.0",
     "respx>=0.23.1",
     "ruff>=0.17.1",
+    "schemathesis>=4.33.4",
     "time-machine>=3.5.1",
 ]
 

@@ -270,7 +270,7 @@ REST_FRAMEWORK = {
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
     "DEFAULT_VERSION": "v1",
     "ALLOWED_VERSIONS": ["v1", "v2"],  # módulo 38: v2 de libros
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "core.api.esquema.EsquemaConErrores",  # módulo 39: con los errores
     "COERCE_DECIMAL_TO_STRING": True,
     # módulo 37: filtros y paginación por defecto
     "DEFAULT_FILTER_BACKENDS": [

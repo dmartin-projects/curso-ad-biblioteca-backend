@@ -23,6 +23,30 @@ paths:
       responses:
         '200':
           description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/auth/completar-registro/:
     post:
       operationId: auth_completar_registro_create
@@ -45,6 +69,12 @@ paths:
         '204':
           description: No response body
         '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -75,7 +105,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Access'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -93,6 +135,18 @@ paths:
       responses:
         '204':
           description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/auth/me/:
     get:
       operationId: auth_me_retrieve
@@ -109,6 +163,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Usuario'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     patch:
       operationId: auth_me_partial_update
@@ -134,6 +206,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Usuario'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/auth/recuperar-password/:
     post:
       operationId: auth_recuperar_password_create
@@ -158,6 +254,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Mensaje'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
   /api/v1/auth/recuperar-password/confirmar/:
     post:
@@ -186,6 +294,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problema'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/auth/refresh/:
     post:
       operationId: auth_refresh_create
@@ -202,7 +316,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Access'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -230,6 +356,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Mensaje'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
   /api/v1/autores/:
     get:
@@ -271,6 +409,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAutorList'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     post:
       operationId: autores_create
       tags:
@@ -294,6 +462,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Autor'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/autores/{slug}/:
     get:
       operationId: autores_retrieve
@@ -314,6 +506,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Autor'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     put:
       operationId: autores_update
@@ -344,6 +560,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Autor'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     patch:
       operationId: autores_partial_update
       parameters:
@@ -372,6 +618,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Autor'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     delete:
       operationId: autores_destroy
       parameters:
@@ -388,6 +664,30 @@ paths:
       responses:
         '204':
           description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/autores/en-bloque/:
     post:
       operationId: autores_en_bloque_create
@@ -443,6 +743,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAutorList'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/errores-cliente/:
     post:
       operationId: errores_cliente_create
@@ -464,6 +788,18 @@ paths:
       responses:
         '204':
           description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/estadisticas/:
     get:
       operationId: estadisticas_retrieve
@@ -480,6 +816,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Estadisticas'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/estadisticas-cbv/:
     get:
       operationId: estadisticas_cbv_retrieve
@@ -495,6 +837,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Estadisticas'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
   /api/v1/generos/:
     get:
@@ -528,6 +876,36 @@ paths:
                 items:
                   $ref: '#/components/schemas/Genero'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     post:
       operationId: generos_create
       description: 'Permisos de modelo de Django: se gestionan desde el admin asignando
@@ -553,6 +931,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Genero'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/generos/{id}/:
     get:
       operationId: generos_retrieve
@@ -562,8 +964,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este genero.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - generos
@@ -576,6 +978,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Genero'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     put:
       operationId: generos_update
@@ -585,8 +1011,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este genero.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - generos
@@ -608,6 +1034,36 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Genero'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     patch:
       operationId: generos_partial_update
@@ -617,8 +1073,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este genero.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - generos
@@ -640,6 +1096,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Genero'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     delete:
       operationId: generos_destroy
       description: 'Permisos de modelo de Django: se gestionan desde el admin asignando
@@ -648,8 +1134,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este genero.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - generos
@@ -659,6 +1145,30 @@ paths:
       responses:
         '204':
           description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/libros/:
     get:
       operationId: libros_list
@@ -743,6 +1253,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedLibroListaList'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     post:
       operationId: libros_create
       description: 'Con Idempotency-Key, repetir el alta no crea otro libro: devuelve
@@ -776,6 +1316,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Libro'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/libros/{id}/:
     get:
       operationId: libros_retrieve
@@ -785,8 +1349,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -799,6 +1363,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Libro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
     put:
       operationId: libros_update
@@ -816,8 +1404,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -840,6 +1428,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Libro'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '412':
           content:
             application/json:
@@ -847,6 +1459,12 @@ paths:
                 $ref: '#/components/schemas/Problema'
           description: ''
         '428':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -865,8 +1483,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -888,6 +1506,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Libro'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '412':
           content:
             application/json:
@@ -900,14 +1542,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problema'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     delete:
       operationId: libros_destroy
       parameters:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -917,6 +1565,30 @@ paths:
       responses:
         '204':
           description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/libros/{id}/portada/:
     get:
       operationId: libros_portada_retrieve
@@ -926,8 +1598,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -941,6 +1613,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Portada'
           description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     put:
       operationId: libros_portada_update
       description: GET descarga la portada; PUT (multipart, solo personal) la sustituye.
@@ -949,8 +1645,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este libro.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - libros
@@ -970,6 +1666,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Portada'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/libros/vaciar/:
     post:
       operationId: libros_vaciar_create
@@ -988,6 +1714,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/Vaciado'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/notificaciones/ws-ticket/:
     post:
       operationId: notificaciones_ws_ticket_create
@@ -1004,6 +1754,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TicketWs'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
   /api/v1/prestamos/:
     get:
@@ -1048,6 +1822,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedPrestamoList'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
     post:
       operationId: prestamos_create
       description: 'Sin update ni destroy: un préstamo cambia solo con acciones de
@@ -1087,6 +1891,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problema'
           description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '409':
           content:
             application/json:
@@ -1094,6 +1910,12 @@ paths:
                 $ref: '#/components/schemas/Problema'
           description: ''
         '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -1108,8 +1930,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este préstamo.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - prestamos
@@ -1122,6 +1944,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Prestamo'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
   /api/v1/prestamos/{id}/devolver/:
     post:
@@ -1132,8 +1978,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este préstamo.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - prestamos
@@ -1147,7 +1993,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/Prestamo'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -1162,8 +2038,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: Un valor de entero único que identifique este préstamo.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - prestamos
@@ -1177,7 +2053,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/Prestamo'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
         '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
           content:
             application/json:
               schema:
@@ -1200,11 +2106,55 @@ paths:
               schema:
                 type: string
           description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/prestamos/vencidos/:
     get:
-      operationId: prestamos_vencidos_retrieve
+      operationId: prestamos_vencidos_list
       description: 'Sin update ni destroy: un préstamo cambia solo con acciones de
         negocio.'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: El valor del cursor de paginación.
+        schema:
+          type: string
+      - in: query
+        name: desde
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: estado
+        schema:
+          type: string
+          enum:
+          - activo
+          - devuelto
+        description: |-
+          * `activo` - Activo
+          * `devuelto` - Devuelto
+      - in: query
+        name: socio
+        schema:
+          type: integer
       tags:
       - prestamos
       security:
@@ -1215,7 +2165,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Prestamo'
+                $ref: '#/components/schemas/PaginatedPrestamoList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
           description: ''
 components:
   schemas:
