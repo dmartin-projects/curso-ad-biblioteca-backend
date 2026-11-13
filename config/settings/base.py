@@ -258,6 +258,7 @@ REST_FRAMEWORK = {
         "registro": "5/hour",
         "recuperar": "3/hour",
         "errores_cliente": "30/min",  # módulo 51: los informes de Angular
+        "metricas_web": "60/min",  # módulo 57: un lote por página vista, como mucho 10 métricas
     },
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",  # ✅ cerrado por defecto

@@ -1738,6 +1738,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problema'
           description: ''
+  /api/v1/metricas-web/:
+    post:
+      operationId: metricas_web_create
+      tags:
+      - metricas-web
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/MetricaWebRequest'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/MetricaWebRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+          description: ''
   /api/v1/notificaciones/ws-ticket/:
     post:
       operationId: notificaciones_ws_ticket_create
@@ -2522,6 +2557,45 @@ components:
           type: string
       required:
       - detail
+    MetricaWebRequest:
+      type: object
+      properties:
+        nombre:
+          $ref: '#/components/schemas/NombreEnum'
+        valor:
+          type: number
+          format: double
+          maximum: 600000
+          minimum: 0
+        valoracion:
+          $ref: '#/components/schemas/ValoracionEnum'
+        ruta:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^/[\w\-/:]*$
+        navegacion:
+          type: string
+          maxLength: 30
+      required:
+      - nombre
+      - ruta
+      - valor
+      - valoracion
+    NombreEnum:
+      enum:
+      - LCP
+      - INP
+      - CLS
+      - FCP
+      - TTFB
+      type: string
+      description: |-
+        * `LCP` - LCP
+        * `INP` - INP
+        * `CLS` - CLS
+        * `FCP` - FCP
+        * `TTFB` - TTFB
     PaginatedAutorList:
       type: object
       required:
@@ -2849,6 +2923,16 @@ components:
       required:
       - borrados
       - conservados
+    ValoracionEnum:
+      enum:
+      - good
+      - needs-improvement
+      - poor
+      type: string
+      description: |-
+        * `good` - good
+        * `needs-improvement` - needs-improvement
+        * `poor` - poor
   securitySchemes:
     cookieAuth:
       type: apiKey
