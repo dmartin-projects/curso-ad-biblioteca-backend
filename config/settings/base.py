@@ -192,6 +192,29 @@ AXES_CLIENT_IP_CALLABLE = "core.seguridad.ip_del_cliente"
 AXES_LOCKOUT_CALLABLE = "core.seguridad.respuesta_de_bloqueo"
 IP_NUM_PROXIES = env.int("IP_NUM_PROXIES", default=0)  # 1 detrás de Caddy o nginx (prod.py)
 
+# Módulo 29: las views de Django que no exigen sesión (@login_not_required, módulo 14), cada una con su motivo.
+# El check seguridad.W001 avisa si aparece una pública que no esté aquí (core/checks.py)
+VISTAS_PUBLICAS = (
+    # el catálogo de una biblioteca es público
+    "catalogo.views.lista_libros",
+    "catalogo.views.detalle_libro",  # GET público; PATCH y DELETE comprueban el permiso dentro
+    "catalogo.views.detalle_autor",
+    "catalogo.views.libro_por_isbn",
+    "catalogo.views.libros_por_anio",
+    "catalogo.views.buscar_libros",
+    "catalogo.views.autocompletar_autores",
+    "catalogo.views.recientes",
+    "catalogo.views.LibroListJSON",
+    "catalogo.views.AutorDetailJSON",
+    "catalogo.views.ExportarLibrosCSV",
+    "catalogo.asincrono.info_libro",
+    "catalogo.asincrono.info_libro_secuencial",
+    "prestamos.views.renovar",  # el enlace firmado es la autorización (módulo 13)
+    "core.views.csp_report",  # lo envía el navegador, sin sesión
+    "config.views.health",  # los health checks los llama el orquestador
+    "core.views.health_live",
+    "core.views.health_ready",
+)
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
