@@ -77,3 +77,17 @@ def test_un_socio_no_puede(api):
     socio = APIClient()
     socio.force_authenticate(UsuarioFactory())
     assert socio.post(EN_BLOQUE, [{"nombre": "Ana"}], format="json").status_code == 403
+
+
+def test_los_errores_de_la_lista_tienen_la_forma_de_los_de_cada_autor():
+    # DRF 3.18 indexa por posición los errores de cada hijo; los de la lista entera, igual
+    from catalogo.api.serializers import AutorSerializer
+
+    Autor.objects.create(nombre="Ursula K. Le Guin", slug="ursula-k-le-guin")
+    de_cada_autor = AutorSerializer(data=[{"nombre": "Dune"}, {"nombre": ""}], many=True)
+    de_la_lista = AutorSerializer(
+        data=[{"nombre": "Herbert"}, {"nombre": "Ursula K. Le Guin"}], many=True
+    )
+    assert not de_cada_autor.is_valid() and not de_la_lista.is_valid()
+    assert list(de_cada_autor.errors) == list(de_la_lista.errors) == [1]  # en el JSON, "1"
+    assert list(de_la_lista.errors[1]) == ["nombre"]

@@ -33,12 +33,12 @@ class AutoresEnBloqueSerializer(serializers.ListSerializer):
         autores = super().to_internal_value(data)  # aquí ya saltan los errores de cada autor
         slugs = [slugify(a["nombre"]) for a in autores]
         existentes = set(Autor.objects.filter(slug__in=slugs).values_list("slug", flat=True))
-        errores, vistos = [], set()
-        for slug in slugs:
-            repetido = slug in existentes or slug in vistos
-            errores.append({"nombre": [_("Ya hay un autor con este nombre.")]} if repetido else {})
+        errores, vistos = {}, set()
+        for posicion, slug in enumerate(slugs):
+            if slug in existentes or slug in vistos:
+                errores[posicion] = {"nombre": [_("Ya hay un autor con este nombre.")]}
             vistos.add(slug)
-        if any(errores):  # una lista con la forma de la de entrada: {} para los que están bien
+        if errores:  # indexados por posición, la misma forma que los de cada autor (DRF 3.18)
             raise serializers.ValidationError(errores)
         return autores
 
