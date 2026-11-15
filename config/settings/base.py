@@ -86,7 +86,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",  # módulo 29
-    "core.middleware.PeticionesLentasMiddleware",  # después de Auth (usa request.user)
+    "core.middleware.PeticionesLentasMiddleware",  # al final: mide solo la view; lee request.user a la vuelta
     "core.middleware.VersionesDeprecadasMiddleware",  # módulo 38: avisa (y retira) versiones
     "core.middleware.CabecerasDeLaAPIMiddleware",  # módulos 36 y 39: RateLimit y Cache-Control
     "axes.middleware.AxesMiddleware",  # módulo 29: el último

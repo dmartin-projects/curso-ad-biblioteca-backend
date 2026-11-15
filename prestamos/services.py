@@ -129,4 +129,5 @@ def avisar_vencidos() -> int:
 #   que un receptor en otro archivo la rellena;
 # - una signal no se ejecuta con bulk_create() ni con update(): un préstamo creado así quedaría sin
 #   fecha límite (y la columna es NOT NULL: fallaría de forma poco clara);
-# - depende del socio (max_prestamos, tipo de carné…) y del contexto, cosas que conoce el servicio.
+# - depende del contexto del caso de uso (si es una renovación, el tipo de carné…), que conoce el
+#   servicio y no un pre_save.

@@ -103,7 +103,7 @@ class PrestamoAdmin(admin.ModelAdmin):
                 name="prestamos_prestamo_estadisticas",
             ),
         ]
-        return propias + super().get_urls()  # las propias primero
+        return propias + super().get_urls()  # primero: <path:object_id>/ capturaría estadisticas/
 
     def estadisticas_view(self, request):
         contexto = {
