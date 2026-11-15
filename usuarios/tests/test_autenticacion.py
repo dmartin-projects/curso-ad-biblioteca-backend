@@ -87,3 +87,13 @@ def test_flujo_de_reseteo_de_contrasena(client):
         request=HttpRequest(), username="ana@example.com", password="nueva-clave-456"
     )
     assert client.get(enlace).status_code == 200  # el enlace ya no vale: "enlace no válido"
+
+
+def test_la_pagina_de_login_tiene_template_y_entra(client):
+    # LoginView busca registration/login.html: el admin no la trae (sí las de cambio y reset)
+    assert client.get("/cuentas/login/").status_code == 200
+    Usuario.objects.create_user(email="ana@ejemplo.es", password="una-clave-larga-1")
+    r = client.post(
+        "/cuentas/login/", {"username": "ana@ejemplo.es", "password": "una-clave-larga-1"}
+    )
+    assert r.status_code == 302 and "_auth_user_id" in client.session

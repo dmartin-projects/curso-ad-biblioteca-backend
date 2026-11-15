@@ -1,0 +1,7 @@
+{# LoginView la busca aquí; el admin trae las de cambio y reset de contraseña, pero no esta (módulo 12, §5) #}
+<form method="post">
+  {% csrf_token %}
+  {{ form }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Entrar</button>
+</form>
