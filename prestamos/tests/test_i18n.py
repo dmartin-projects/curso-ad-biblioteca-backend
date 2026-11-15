@@ -94,10 +94,10 @@ def test_prestamo_de_las_0030_es_de_hoy_en_madrid(prestamo):
     Prestamo.objects.filter(pk=prestamo.pk).update(fecha_inicio=a_las_0030)
 
     with time_machine.travel(datetime(2026, 3, 10, 0, 45, tzinfo=MADRID), tick=False):
-        # ❌ sin zona activa y con TIME_ZONE = "UTC" (el valor de startproject), es día 9
+        # ❌ el día del usuario (10) con la zona UTC activa: para la BD ese préstamo es del 9 y no sale
         with timezone.override(ZoneInfo("UTC")):
-            hoy_utc = timezone.localdate()
-            assert Prestamo.objects.filter(fecha_inicio__date=hoy_utc).count() == 1  # ¡del día 9!
+            assert timezone.localdate() == date(2026, 3, 9)  # en UTC aún es ayer
+            assert Prestamo.objects.filter(fecha_inicio__date=date(2026, 3, 10)).count() == 0
 
         # ✅ con la zona del usuario activada, "hoy" es el 10 y el préstamo cuenta
         with timezone.override(MADRID):
