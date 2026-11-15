@@ -64,9 +64,12 @@ def test_subir_portada_y_ficha(client, staff, libro):
 
     r = client.post(
         reverse("catalogo:subir_ficha", args=[libro.pk]),
-        {"ficha_pdf": SimpleUploadedFile("ficha.pdf", PDF, content_type="application/pdf")},
+        {"ficha_pdf": SimpleUploadedFile("mi ficha.pdf", PDF, content_type="application/pdf")},
     )
     assert r.status_code == 200
+    libro.refresh_from_db()
+    assert libro.ficha_pdf.name.startswith(f"fichas/{libro.isbn}/")
+    assert "mi ficha" not in libro.ficha_pdf.name  # tampoco aquí el nombre del cliente
 
 
 def test_subida_rechaza_archivos_falsos(client, staff, libro):

@@ -25,6 +25,11 @@ def ruta_portada(instance, filename: str) -> str:
     return f"portadas/{instance.isbn}/{uuid.uuid4().hex}{extension}"
 
 
+def ruta_ficha(instance, filename: str) -> str:
+    # Igual que la portada: el nombre lo pone el servidor; la extensión ya la ha validado el field
+    return f"fichas/{instance.isbn}/{uuid.uuid4().hex}.pdf"
+
+
 class Autor(ModeloConFechas):
     nombre = models.CharField(max_length=200)
     apellidos = models.CharField(max_length=200, blank=True)
@@ -121,7 +126,7 @@ class Libro(ModeloConFechas):
         ],
     )
     ficha_pdf = models.FileField(
-        upload_to="fichas/%Y/%m/",
+        upload_to=ruta_ficha,
         blank=True,
         validators=[FileExtensionValidator(["pdf"]), TamanoMaximoValidator(5), validar_pdf_real],
     )
