@@ -11,7 +11,12 @@ from django.urls import reverse
 from django.utils import timezone
 from tenacity import wait_none
 
-from catalogo.clients.openlibrary import DatosLibro, OpenLibraryClient, OpenLibraryError
+from catalogo.clients.openlibrary import (
+    DatosLibro,
+    OpenLibraryClient,
+    OpenLibraryError,
+    OpenLibraryNoDisponible,
+)
 from catalogo.models import Libro
 from catalogo.tasks import breaker_openlibrary, completar_desde_openlibrary
 from core.circuit_breaker import CircuitBreaker, CircuitoAbierto
@@ -73,9 +78,33 @@ def test_503_transitorio_se_recupera(cliente):
 @respx.mock
 def test_400_no_se_reintenta(cliente):
     ruta = respx.get(url__regex=r".*/isbn/.*").respond(400)
-    with pytest.raises(OpenLibraryError, match="400"):
+    with pytest.raises(OpenLibraryError, match="400") as error:
         cliente.buscar_isbn(ISBN)
     assert ruta.call_count == 1  # un 4xx no mejora reintentando
+    assert not isinstance(error.value, OpenLibraryNoDisponible)  # el dato es malo, no el servicio
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "respuesta", [{"text": "<html>Error</html>"}, {"json": ["no", "un", "objeto"]}]
+)
+def test_una_respuesta_inesperada_sale_como_error_propio(cliente, respuesta):
+    # la frontera es estanca: ni ValueError (no es JSON) ni AttributeError (una lista) salen del cliente
+    respx.get(url__regex=r".*/isbn/.*").respond(200, **respuesta)
+    with pytest.raises(OpenLibraryError, match="inesperada"):
+        cliente.buscar_isbn(ISBN)
+
+
+@respx.mock
+def test_los_4xx_no_abren_el_circuito_ni_se_reintentan_en_la_tarea():
+    ruta = respx.get(f"{BASE}/isbn/{ISBN}.json").respond(400)
+    libro = Libro.objects.create(titulo="Dune", isbn=ISBN)
+    for _ in range(breaker_openlibrary.umbral + 1):
+        assert completar_desde_openlibrary.delay(libro.pk).get().startswith("error:")
+    ruta.respond(200, json=DUNE)
+    assert (
+        completar_desde_openlibrary.delay(libro.pk).get().startswith("actualizado")
+    )  # sigue cerrado
 
 
 @respx.mock

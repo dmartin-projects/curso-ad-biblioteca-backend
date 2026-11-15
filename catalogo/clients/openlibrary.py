@@ -11,7 +11,14 @@ logger = logging.getLogger(__name__)
 
 
 class OpenLibraryError(Exception):
-    """Error al hablar con Open Library (el resto del código solo conoce esta excepción)."""
+    """Error al hablar con Open Library (el resto del código solo conoce esta excepción y su hija)."""
+
+
+class OpenLibraryNoDisponible(OpenLibraryError):
+    """El servicio está mal (timeout, red, 5xx, 429): lo único que merece un reintento o abrir el circuito.
+
+    Un 4xx o una respuesta que no se entiende es un problema del dato: OpenLibraryError a secas.
+    """
 
 
 @dataclass(frozen=True)
@@ -60,14 +67,22 @@ class OpenLibraryClient:
         try:
             datos = self._get(f"/isbn/{isbn}.json")
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 404:
+            codigo = exc.response.status_code
+            if codigo == 404:
                 cache.set(clave, {}, timeout=60 * 60 * 24)  # caché negativa
                 return None
-            raise OpenLibraryError(f"Open Library respondió {exc.response.status_code}") from exc
+            if codigo == 429 or codigo >= 500:
+                raise OpenLibraryNoDisponible(f"Open Library respondió {codigo}") from exc
+            raise OpenLibraryError(f"Open Library respondió {codigo}") from exc
         except httpx.HTTPError as exc:
-            raise OpenLibraryError("Open Library no responde") from exc
+            raise OpenLibraryNoDisponible("Open Library no responde") from exc
+        except ValueError as exc:  # un 200 que no es JSON (una página de error en HTML)
+            raise OpenLibraryError("Open Library dio una respuesta inesperada") from exc
 
-        libro = self._parsear(isbn, datos)
+        try:
+            libro = self._parsear(isbn, datos)
+        except (AttributeError, TypeError, ValueError) as exc:  # JSON válido, pero no un objeto
+            raise OpenLibraryError("Open Library dio una respuesta inesperada") from exc
         cache.set(clave, libro, timeout=60 * 60 * 24 * 7)
         return libro
 

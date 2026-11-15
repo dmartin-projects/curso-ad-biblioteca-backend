@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from core.circuit_breaker import CircuitBreaker, CircuitoAbierto
 
-from .clients.openlibrary import OpenLibraryClient, OpenLibraryError
+from .clients.openlibrary import OpenLibraryClient, OpenLibraryError, OpenLibraryNoDisponible
 from .models import Importacion, Libro
 from .services import importar_libros
 
@@ -46,7 +46,12 @@ def lanzar_importacion(filas: list[dict], tam_lote: int = 100) -> Importacion:
 
 
 # ── módulo 27: completar datos desde Open Library ──
-breaker_openlibrary = CircuitBreaker("openlibrary", umbral=5, enfriamiento=120)
+breaker_openlibrary = CircuitBreaker(
+    "openlibrary",
+    umbral=5,
+    enfriamiento=120,
+    cuenta=(OpenLibraryNoDisponible,),  # un 4xx no abre el circuito
+)
 
 
 @shared_task(bind=True, rate_limit="60/m", max_retries=5)  # límite de uso en origen
@@ -57,8 +62,11 @@ def completar_desde_openlibrary(self, libro_id: int) -> str:
         datos = breaker_openlibrary.llamar(OpenLibraryClient().buscar_isbn, libro.isbn)
     except CircuitoAbierto as exc:
         raise self.retry(exc=exc, countdown=120) from exc  # cuando el circuito se enfríe
-    except OpenLibraryError as exc:
+    except OpenLibraryNoDisponible as exc:  # el servicio está mal: más tarde puede ir bien
         raise self.retry(exc=exc, countdown=60) from exc
+    except OpenLibraryError as exc:  # el dato es malo (un 4xx): reintentar no lo arregla
+        logger.warning("Open Library no puede completar el libro %s: %s", libro_id, exc)
+        return f"error: {exc}"
     if datos is None:
         return "no encontrado"
 
