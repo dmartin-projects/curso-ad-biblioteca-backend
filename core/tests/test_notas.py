@@ -39,9 +39,11 @@ def test_crear_y_listar_notas_de_cualquier_objeto(client, escena):
         content_type="application/json",
     )
     assert [n["texto"] for n in client.get(url).json()["results"]] == ["Portada rota"]
-    # la relación inversa y el filtro por related_query_name
+    # la relación inversa; el filtro desde Libro (por el nombre de la GenericRelation, notas) y desde Nota
+    # (por su related_query_name, libro)
     assert escena["libro"].notas.count() == 1
     assert Libro.objects.filter(notas__texto__icontains="rota").get() == escena["libro"]
+    assert Nota.objects.filter(libro__titulo=escena["libro"].titulo).get().texto == "Portada rota"
     assert Libro.objects.annotate(n=Count("notas")).get().n == 1
 
 
