@@ -50,3 +50,17 @@ def test_exportar_csv_filtrado(client):
         "id,titulo,isbn,autores",
         f"{Libro.objects.get(titulo='Dune').pk},Dune,9788497593793,Frank Herbert",
     ]
+
+
+def test_el_mixin_de_filtros_amplia_el_queryset_de_la_view_no_lo_sustituye(rf):
+    # FiltrosLibroMixin llama a super(): respeta el queryset (o el model) de la view y le añade los filtros
+    from django.views.generic.list import BaseListView
+
+    from catalogo.mixins import FiltrosLibroMixin
+
+    class SoloLosSetenta(FiltrosLibroMixin, BaseListView):
+        queryset = Libro.objects.filter(publicado__year__gte=1970)
+
+    vista = SoloLosSetenta()
+    vista.setup(rf.get("/", {"q": "e"}))  # la "e" está en los dos títulos
+    assert [libro.titulo for libro in vista.get_queryset()] == ["Los desposeídos"]

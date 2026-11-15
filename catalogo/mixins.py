@@ -1,7 +1,5 @@
 from django.http import JsonResponse
 
-from .models import Libro
-
 
 class JSONResponseMixin:
     """Sustituye el renderizado de plantillas por JSON."""
@@ -14,8 +12,10 @@ class JSONResponseMixin:
 
 
 class FiltrosLibroMixin:
+    """Amplía el queryset de la view (su `model`), no lo sustituye: llama a super() como cualquier mixin."""
+
     def get_queryset(self):
-        qs = Libro.objects.para_listado().order_by("titulo")
+        qs = super().get_queryset().para_listado().order_by("titulo")
         params = self.request.GET
         if q := params.get("q"):
             qs = qs.buscar(q)

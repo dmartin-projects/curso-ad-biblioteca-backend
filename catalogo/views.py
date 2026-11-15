@@ -112,6 +112,7 @@ from .mixins import FiltrosLibroMixin, JSONResponseMixin  # noqa: E402
 
 @method_decorator(login_not_required, name="dispatch")
 class LibroListJSON(JSONResponseMixin, FiltrosLibroMixin, BaseListView):
+    model = Libro
     paginate_by = 20
 
     def get(self, request, *args, **kwargs):
@@ -151,6 +152,8 @@ class AutorDetailJSON(JSONResponseMixin, BaseDetailView):
 
 @method_decorator(login_not_required, name="dispatch")
 class ExportarLibrosCSV(FiltrosLibroMixin, BaseListView):
+    model = Libro
+
     def render_to_response(self, context, **response_kwargs):
         respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
         respuesta["Content-Disposition"] = 'attachment; filename="libros.csv"'
