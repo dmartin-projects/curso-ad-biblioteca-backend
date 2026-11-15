@@ -36,6 +36,17 @@ def test_modo_mantenimiento(client):
     assert client.get("/catalogo/libros/").status_code == 200
 
 
+def test_el_mantenimiento_corta_antes_que_la_sesion(client, django_assert_num_queries):
+    # va antes de SessionMiddleware y del login obligatorio: un anónimo en una URL privada ve el 503, no un 401,
+    # y nada lee de la base de datos que se está migrando
+    cache.set("modo_mantenimiento", True)
+    client.cookies["sessionid"] = "una-sesion-cualquiera"
+    with django_assert_num_queries(0):
+        r = client.get("/catalogo/v2/libros/exportar/", headers={"accept": "application/json"})
+    assert r.status_code == 503
+    cache.delete("modo_mantenimiento")
+
+
 def test_registra_peticiones_lentas(client, caplog, monkeypatch):
     monkeypatch.setattr(PeticionesLentasMiddleware, "UMBRAL_MS", -1)  # todas "lentas"
     usuario = Usuario.objects.create_user("ana@example.com")

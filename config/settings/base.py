@@ -68,6 +68,8 @@ CHANNEL_LAYERS = {
 MIDDLEWARE = [
     "core.middleware.RequestIdMiddleware",  # lo primero: el id existe para todo lo demás
     "core.middleware.TiempoRespuestaMiddleware",  # y mide la petición completa
+    # módulo 16: el que corta, fuera; antes de todo lo que toca la base de datos (sesiones, usuario)
+    "core.middleware.MantenimientoMiddleware",
     "corsheaders.middleware.CorsMiddleware",  # lo más arriba posible (responde a los OPTIONS)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # justo después de Security
@@ -84,7 +86,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",  # módulo 29
-    "core.middleware.MantenimientoMiddleware",
     "core.middleware.PeticionesLentasMiddleware",  # después de Auth (usa request.user)
     "core.middleware.VersionesDeprecadasMiddleware",  # módulo 38: avisa (y retira) versiones
     "core.middleware.CabecerasDeLaAPIMiddleware",  # módulos 36 y 39: RateLimit y Cache-Control
