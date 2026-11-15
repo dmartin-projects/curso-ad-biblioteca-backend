@@ -19,8 +19,8 @@ def dias_restantes(fecha):
     return (fecha - timezone.now()).days
 
 
-@register.simple_tag(takes_context=True)
-def saludo(context):
+@register.simple_tag
+def saludo():
     hora = timezone.localtime().hour
     return _("Buenos días") if hora < 14 else _("Buenas tardes")
 

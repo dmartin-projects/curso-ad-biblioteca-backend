@@ -14,7 +14,7 @@ from pypdf import PdfReader
 
 from catalogo.models import Ejemplar, Libro
 from prestamos.models import Multa, Prestamo
-from prestamos.templatetags.prestamos_extras import euros
+from prestamos.templatetags.prestamos_extras import euros, saludo
 from usuarios.models import Usuario
 
 pytestmark = pytest.mark.django_db
@@ -52,6 +52,11 @@ def test_saludo_segun_la_hora(hora, esperado):
     madrid = timezone.get_current_timezone()
     with time_machine.travel(timezone.datetime(2026, 3, 2, hora, tzinfo=madrid), tick=False):
         assert Template("{% load prestamos_extras %}{% saludo %}").render(Context()) == esperado
+
+
+def test_el_saludo_no_necesita_el_context():
+    # simple_tag sin takes_context: se puede llamar sin nada, también desde Python
+    assert saludo() in {"Buenos días", "Buenas tardes"}
 
 
 def test_recordatorio_html_y_texto(socio, prestamos):
