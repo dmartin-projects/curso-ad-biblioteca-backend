@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -28,9 +29,21 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     class Meta:
         verbose_name = _("usuario")
         verbose_name_plural = _("usuarios")
+        constraints = [
+            # unique=True distingue mayúsculas; esta no: la última barrera si algo no pasa por el manager
+            models.UniqueConstraint(
+                Lower("email"),
+                name="usuario_email_unico_sin_mayusculas",
+                violation_error_message=_("Ya existe un usuario con ese email."),
+            ),
+        ]
 
     def __str__(self):
         return self.email
+
+    def clean(self):
+        super().clean()
+        self.email = self.email.lower()  # los formularios del admin no pasan por el manager
 
     def get_full_name(self):
         return f"{self.nombre} {self.apellidos}".strip()

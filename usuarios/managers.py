@@ -8,7 +8,8 @@ class UsuarioManager(BaseUserManager):
     def _crear(self, email, password, **extra):
         if not email:
             raise ValueError("El email es obligatorio")
-        email = self.normalize_email(email)
+        # normalize_email solo baja el dominio; la parte local también: Ana@ y ana@ son el mismo buzón
+        email = self.normalize_email(email).lower()
         usuario = self.model(email=email, **extra)
         usuario.set_password(password)  # ⚠️ nunca usuario.password = password
         usuario.save(using=self._db)

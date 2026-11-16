@@ -6,6 +6,8 @@ import pytest
 from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import make_password
 from django.core import mail
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.http import HttpRequest
 from django.test import RequestFactory
 
@@ -19,7 +21,7 @@ PETICION = RequestFactory().post("/cuentas/login/")
 
 def test_usuario_por_email_y_superusuario():
     u = Usuario.objects.create_user("Ana@Example.COM", password="clave-segura-123", nombre="Ana")
-    assert u.email == "Ana@example.com"  # normalize_email baja a minúsculas solo el dominio
+    assert u.email == "ana@example.com"  # el manager lo baja entero, no solo el dominio
     assert u.check_password("clave-segura-123") and not u.is_staff
     admin = Usuario.objects.create_superuser("admin@example.com", "clave-segura-123")
     assert admin.is_staff and admin.is_superuser
@@ -97,3 +99,19 @@ def test_la_pagina_de_login_tiene_template_y_entra(client):
         "/cuentas/login/", {"username": "ana@ejemplo.es", "password": "una-clave-larga-1"}
     )
     assert r.status_code == 302 and "_auth_user_id" in client.session
+
+
+def test_el_email_se_guarda_en_minusculas_y_no_se_repite_con_otras():
+    """Ana@ y ana@ son el mismo buzón: un solo usuario, se cree por donde se cree."""
+    ana = Usuario.objects.create_user("Ana.Ruiz@Ejemplo.COM", "x")
+    assert ana.email == "ana.ruiz@ejemplo.com"
+
+    # el admin no pasa por el manager: clean() lo baja y validate_constraints lo detecta
+    otra = Usuario(email="ANA.RUIZ@ejemplo.com", nombre="Otra")
+    with pytest.raises(ValidationError, match="Ya existe"):
+        otra.full_clean(exclude=["password"])
+    assert otra.email == "ana.ruiz@ejemplo.com"
+
+    # y aunque alguien se salte todo, la BD no deja crear el duplicado
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Usuario.objects.create(email="Ana.Ruiz@ejemplo.com")
