@@ -14,8 +14,8 @@ class RequestIdFilter(logging.Filter):
 class SinSondasDeSalud(logging.Filter):
     """Módulo 30: fuera de los access logs las peticiones a /health/. Docker o el load balancer las
     hacen cada pocos segundos (miles al día) y entierran las que importan. Se pone en los loggers que
-    escriben una línea por petición: runserver (django.server, o django.channels.server con Daphne),
-    uvicorn.access y gunicorn.access en producción. Si la sonda falla, su respuesta 503 sí se ve:
+    escriben una línea por petición: runserver (django.server), uvicorn.access (en desarrollo y en
+    producción) y gunicorn.access. Si la sonda falla, su respuesta 503 sí se ve:
     solo se callan las 2xx."""
 
     SONDA = re.compile(r'"?(?:GET|HEAD) /health/\S* (?:HTTP/[\d.]+"? )?2\d\d\b')

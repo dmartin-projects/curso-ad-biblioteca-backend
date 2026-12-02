@@ -46,8 +46,7 @@ LOCAL_APPS = [
     "tickets",
     "mensajeria",  # módulo 26, Parte C: eventos con RabbitMQ sin Celery
 ]
-# daphne el primero: runserver pasa a ser ASGI (módulo 25)
-INSTALLED_APPS = ["daphne", *DJANGO_APPS, *THIRD_PARTY_APPS, *LOCAL_APPS]
+INSTALLED_APPS = [*DJANGO_APPS, *THIRD_PARTY_APPS, *LOCAL_APPS]
 
 ASGI_APPLICATION = "config.asgi.application"
 CHANNEL_LAYERS = {
@@ -392,7 +391,6 @@ LOGGING = {
         # uvicorn o runserver) y, sin ellos, el access log desaparece entero. Así, además, sale con el
         # mismo formato que el resto (JSON en producción)
         "django.server": ACCESS_LOG,
-        "django.channels.server": ACCESS_LOG,
         "uvicorn.access": ACCESS_LOG,
         "gunicorn.access": ACCESS_LOG,
     },

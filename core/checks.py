@@ -3,7 +3,7 @@
 sesión salvo las marcadas con @login_not_required; lo peligroso ya no es olvidar proteger una view,
 sino abrir una sin querer. Este check compara las views públicas de verdad con la lista
 VISTAS_PUBLICAS de settings: abrir una nueva obliga a declararla (y a justificarla en el
-comentario), y la lista no se queda vieja. Corre en cada `manage.py check`, `runserver` y `migrate`;
+comentario), y la lista no se queda vieja. Corre en cada `manage.py check` y `migrate`;
 en la CI, con `--fail-level WARNING`, un aviso para el pipeline."""
 
 import sys
